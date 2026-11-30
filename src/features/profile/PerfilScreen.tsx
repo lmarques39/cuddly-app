@@ -4,11 +4,13 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import React, { useEffect, useState } from 'react';
 import Constants from 'expo-constants';
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
 import { AppearancePicker } from '../../components/AppearancePicker';
 import { LanguagePicker } from '../../components/LanguagePicker';
-import { Card } from '../../components/Card';
+import { BigButton } from '../../components/BigButton';
+import { IdentityCard, ListCard, ListRow } from '../../components/SettingsUI';
+import { TextField } from '../../components/TextField';
 import { IconAction } from '../../components/IconAction';
 import { seedDemoData } from '../../dev/seedDemoData';
 import { PerfilStackParamList } from '../../navigation/types';
@@ -65,74 +67,64 @@ export function PerfilScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ScreenHeader title={t('profile.title')} />
 
-        <Card style={{ gap: spacing.xs }}>
-          {editingName ? (
+        <IdentityCard
+          name={member?.name || t('profile.addName')}
+          detail={`${email ?? t('profile.notSignedIn')}\n${
+            auth.currentUser && !usesPassword(auth.currentUser) ? t('profile.googleAccount') : t('profile.passwordAccount')
+          }`}
+          right={editingName ? undefined : <IconAction kind="edit" onPress={startEditingName} />}
+        >
+          {editingName && (
             <View style={{ gap: spacing.sm }}>
-              <TextInput
+              <TextField
                 value={nameDraft}
                 onChangeText={setNameDraft}
                 placeholder={t('profile.namePlaceholder')}
-                placeholderTextColor={colors.inkMuted}
-                style={styles.nameInput}
+                accessibilityLabel={t('profile.namePlaceholder')}
                 autoFocus
+                onSubmitEditing={saveName}
               />
               <View style={styles.nameEditActions}>
-                <Pressable onPress={saveName} style={styles.smallButton}>
+                <Pressable accessibilityRole="button" onPress={saveName} style={styles.smallButton}>
                   <Text style={styles.smallButtonLabel}>{t('common.save')}</Text>
                 </Pressable>
-                <Pressable onPress={() => setEditingName(false)} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={() => setEditingName(false)} hitSlop={8}>
                   <Text style={type.caption}>{t('common.cancel')}</Text>
                 </Pressable>
               </View>
             </View>
-          ) : (
-            <Pressable onPress={startEditingName} style={styles.nameRow}>
-              <Text style={[type.body, { fontFamily: fontFamily.bodyBold }]}>
-                {member?.name || t('profile.addName')}
-              </Text>
-              <IconAction kind="edit" onPress={startEditingName} />
-            </Pressable>
           )}
-          <Text style={type.body}>{email ?? t('profile.notSignedIn')}</Text>
-          <Text style={type.caption}>
-            {auth.currentUser && !usesPassword(auth.currentUser) ? t('profile.googleAccount') : t('profile.passwordAccount')}
-          </Text>
           {showSaved && <Text style={styles.savedText}>{t('profile.savedOk')}</Text>}
-        </Card>
+        </IdentityCard>
 
-        <View style={{ gap: spacing.sm }}>
+        <ListCard style={styles.list}>
           {SETTINGS.map((item) => (
-            <Pressable key={item.route} onPress={() => navigation.navigate(item.route)}>
-              <Card style={styles.row}>
-                <Text style={type.body}>{t(item.label)}</Text>
-                <Text style={type.caption}>›</Text>
-              </Card>
-            </Pressable>
+            <ListRow key={item.route} title={t(item.label)} onPress={() => navigation.navigate(item.route)} />
           ))}
           {/* Opens the site's form (#132) — testers can report without a GitHub account. */}
-          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(feedbackUrl(i18n.language, Constants.expoConfig?.version))}>
-            <Card style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <Text style={type.body}>{t('profile.feedback')}</Text>
-                <Text style={type.caption}>{t('profile.feedbackHint')}</Text>
-              </View>
-              <Text style={type.caption}>↗</Text>
-            </Card>
-          </Pressable>
-        </View>
+          <ListRow
+            title={t('profile.feedback')}
+            detail={t('profile.feedbackHint')}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(feedbackUrl(i18n.language, Constants.expoConfig?.version))}
+            right={<Text style={styles.external}>↗</Text>}
+          />
+        </ListCard>
 
         <AppearancePicker />
         <LanguagePicker />
 
-        <Pressable
+        <BigButton
+          label={t('profile.signOut')}
+          background={colors.stopBg}
+          foreground={colors.creamInk}
           onPress={async () => {
             await signOutOfGoogle();
             await signOut(auth);
           }}
           style={styles.logoutButton}
-        >
-          <Text style={styles.logoutLabel}>{t('profile.signOut')}</Text>
-        </Pressable>
+          labelStyle={styles.logoutLabel}
+        />
 
         {(__DEV__ || process.env.EXPO_PUBLIC_ENABLE_DEV_TOOLS === 'true') && (
           <View style={{ gap: spacing.sm }}>
@@ -158,17 +150,12 @@ export function PerfilScreen() {
 
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  logoutButton: {
-    minHeight: 52,
-    borderRadius: radii.lg,
-    borderWidth: 1.5,
-    borderColor: colors.coral,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.errorInk },
+  content: { paddingHorizontal: 23, paddingBottom: spacing.xl, gap: spacing.lg },
+  list: { marginTop: spacing.md },
+  external: { fontFamily: fontFamily.bodyExtraBold, fontSize: 18, color: colors.backArrow },
+  // Figma: the pale-red "Terminar Sessão", 251×47, centred.
+  logoutButton: { alignSelf: 'center', minWidth: 251, minHeight: 47, marginTop: spacing.sm },
+  logoutLabel: { fontSize: 22 },
   devButton: {
     minHeight: 48,
     borderRadius: radii.lg,
@@ -177,19 +164,8 @@ const useStyles = createStyles((colors, type) => ({
     justifyContent: 'center',
   },
   devLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 13.5, color: colors.inkSecondary },
-  nameRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  nameInput: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontFamily: fontFamily.bodyMedium,
-    fontSize: 15,
-    color: colors.ink,
-  },
   nameEditActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   smallButton: { backgroundColor: colors.primary, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: 8 },
   smallButtonLabel: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.primaryInk },
-  savedText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.accent },
+  savedText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.accent, textAlign: 'center' },
 }));

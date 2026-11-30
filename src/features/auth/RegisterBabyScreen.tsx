@@ -22,7 +22,7 @@ type Props = {
   onFinish: (baby: BabyInfo) => void;
 };
 
-const SEX_LABEL = {
+export const SEX_LABEL = {
   menina: 'auth.baby.sexes.menina',
   menino: 'auth.baby.sexes.menino',
   prefiro_nao_dizer: 'auth.baby.sexes.prefiro_nao_dizer',

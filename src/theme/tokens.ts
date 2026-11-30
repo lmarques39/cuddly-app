@@ -85,6 +85,12 @@ export const lightColors = {
   stopBg: '#FDD1CE',
   alertBg: '#F9DEDC',
   softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.08)',
+  // Figma Histórico / Privacidade (#114): the picked half of "Linha do tempo |
+  // Tendências" (#958CA5-ish, ink 5.8:1), the pink "Eliminar conta" card
+  // and its darker outline.
+  segmentBg: '#9790A8',
+  dangerBg: '#FCC9D6',
+  dangerOutline: '#C2455E',
 
   domain: domainColors,
 };
@@ -139,6 +145,9 @@ export const darkColors: Palette = {
   stopBg: '#FDD1CE',
   alertBg: '#4A2A23',
   softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.3)',
+  segmentBg: '#5A5168',
+  dangerBg: '#4A2A33',
+  dangerOutline: '#E8899A',
 
   domain: domainColors,
 };

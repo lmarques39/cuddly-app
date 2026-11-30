@@ -276,6 +276,8 @@ export const pt = {
       pickHint: "Escolhe até {{count}} para comparar no mesmo gráfico.",
     },
     totals7: "Totais dos últimos 7 dias",
+    disclaimer: "Resumo informativo — não substitui aconselhamento médico.",
+    perDayAvg: "Média {{value}} por dia",
   },
   trackers: {
     currentDuration: "Duração atual",
@@ -401,10 +403,8 @@ export const pt = {
   },
   babyProfile: {
     title: "Perfil do bebé",
-    name: "Nome/alcunha do bebé",
-    dueDate: "Data prevista do parto",
-    birthDate: "Data de nascimento (se já nasceu)",
-    mode: "Modo atual: {{mode}} — preencher a data de nascimento muda o modo da app.",
+    saveChanges: "Guardar alterações",
+    needBirthDate: "Escolhe a data de nascimento para guardar.",
     modes: {
       gravida: "Grávida",
       posparto: "Pós-parto",
@@ -466,6 +466,8 @@ export const pt = {
     add: "+ Marcar nova consulta",
     noneOnDay: "Sem consultas neste dia.",
     none: "Ainda sem consultas marcadas.",
+    upcoming: "Próximas consultas:",
+    past: "Consultas passadas:",
     types: {
       obstetricia: "Obstetrícia / pré-natal",
       ecografia: "Ecografia",
@@ -481,6 +483,9 @@ export const pt = {
     title: "Privacidade e dados",
     intro: "Os dados da app (registos, perfil do bebé, cuidadores) ficam guardados só para a tua família, na tua conta.",
     readPolicy: "Ler a política de privacidade",
+    noticeTitle: "Nunca partilhamos os teus dados com redes de publicidade.",
+    permissions: "Permissões da app",
+    permissionsDetail: "Notificações e outras, nas definições do telemóvel",
     exportTitle: "Exportar os meus dados",
     exportBody: "Descarrega uma cópia de todos os registos, do perfil do bebé e dos cuidadores da família, num ficheiro JSON — ou só os registos numa tabela (CSV) para abrir no Excel ou no Google Sheets.",
     exportJson: "Exportar dados (JSON)",

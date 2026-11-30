@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import i18n, { currentLocale } from '../i18n';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
+import { ScrollView, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card } from '../components/Card';
+import { FilterChip, SegmentedControl } from '../components/SettingsUI';
 import { useBottle } from '../features/bottle/useBottle';
 import { useBreastfeeding } from '../features/breastfeeding/useBreastfeeding';
 import { useContractions } from '../features/contractions/useContractions';
@@ -169,7 +169,6 @@ export function HistoricoScreen() {
     });
     return counts;
   }, [last7Days]);
-  const maxTotal = Math.max(1, ...Object.values(totals));
 
   // Tendências (#129, #131): up to three trackers on one week calendar,
   // placed by start time. `slots` holds which tracker has which colour.
@@ -213,88 +212,106 @@ export function HistoricoScreen() {
     );
   }, [shownSlots, scheme, breastfeeding, sono, pumping, contractions, bottle, diapers, t]);
 
+  // Tendências tiles (Figma "Histórico 2"): this week's count per tracker and
+  // its daily average. Pós-parto shows the baby trackers; Grávida the
+  // contractions — plus anything else that has entries this week.
+  const tileKinds = useMemo(() => {
+    const base: Kind[] = mode === 'gravida' ? ['contraction'] : ['bottle', 'breastfeeding', 'diaper', 'sono', 'pumping', 'food'];
+    const extra = (Object.keys(KIND_LABEL) as Kind[]).filter((k) => !base.includes(k) && totals[k] > 0);
+    return [...base, ...extra];
+  }, [mode, totals]);
+  const bottleMl = useMemo(
+    () => bottle.filter((e) => now - e.at <= SEVEN_DAYS_MS).reduce((sum, e) => sum + e.amountMl, 0),
+    [bottle, now],
+  );
+
   return (
     <SafeAreaView style={styles.screen} edges={[]}>
-      <ScreenHeader title={t('history.title')} />
+      <ScreenHeader title={t('history.title')} inset={23} />
 
-      <View style={styles.toggleRow}>
-        {(['linha', 'tendencias'] as const).map((v) => (
-          <Pressable
-            key={v}
-            onPress={() => setView(v)}
-            style={[styles.toggleChip, { backgroundColor: view === v ? colors.primary : colors.surfaceSunken }]}
-          >
-            <Text
-              style={{
-                fontFamily: fontFamily.bodyBold,
-                fontSize: 13,
-                color: view === v ? colors.primaryInk : colors.inkSecondary,
-              }}
-            >
-              {v === 'linha' ? t('history.timeline') : t('history.trends')}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <SegmentedControl
+        options={[
+          { value: 'linha', label: t('history.timeline') },
+          { value: 'tendencias', label: t('history.trends') },
+        ]}
+        value={view}
+        onChange={setView}
+      />
 
       {view === 'linha' ? (
         <>
-          <View style={styles.filterRow}>
-            {(['todos', 'contraction', 'breastfeeding', 'sono', 'pumping', 'bottle', 'diaper', 'food'] as const).map((f) => (
-              <Pressable
-                key={f}
-                onPress={() => setFilter(f)}
-                style={[
-                  styles.filterChip,
-                  { backgroundColor: filter === f ? colors.surfaceSunken : 'transparent' },
-                ]}
-              >
-                <Text style={{ fontFamily: fontFamily.bodyMedium, fontSize: 12, color: colors.inkSecondary }}>
-                  {f === 'todos' ? t('history.all') : t(KIND_LABEL[f])}
-                </Text>
-              </Pressable>
-            ))}
+          {/* Wrapped in a View: a bare horizontal ScrollView gets squashed by the list below it on web. */}
+          <View style={styles.chipBar}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chipScroll}
+              contentContainerStyle={styles.chipLine}
+              accessibilityRole="radiogroup"
+            >
+              {(['todos', 'contraction', 'breastfeeding', 'sono', 'pumping', 'bottle', 'diaper', 'food'] as const).map((f) => (
+                <FilterChip
+                  key={f}
+                  label={f === 'todos' ? t('history.all') : t(KIND_LABEL[f])}
+                  selected={filter === f}
+                  onPress={() => setFilter(f)}
+                />
+              ))}
+            </ScrollView>
           </View>
 
           <SectionList
             sections={sections}
             keyExtractor={(item) => `${item.kind}-${item.id}`}
-            contentContainerStyle={{ gap: spacing.sm, paddingBottom: spacing.xl }}
+            contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs }}
             stickySectionHeadersEnabled={false}
             ListEmptyComponent={<Text style={type.caption}>{t('history.empty')}</Text>}
             renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
             renderItem={({ item }) => (
-              <Card style={styles.row}>
+              <View style={styles.entry}>
                 <View style={[styles.dot, { backgroundColor: KIND_COLOR[item.kind] }]} />
                 <View style={{ flex: 1 }}>
-                  <Text style={type.body}>{item.label}</Text>
-                  <Text style={type.caption}>
-                    {item.allDay ? item.detail : `${formatClock(item.at)} · ${item.detail}`}
-                  </Text>
+                  <Text style={styles.entryLabel}>{item.label}</Text>
+                  {item.detail ? <Text style={styles.entryDetail}>{item.detail}</Text> : null}
                 </View>
-              </Card>
+                {!item.allDay && <Text style={styles.entryTime}>{formatClock(item.at)}</Text>}
+              </View>
             )}
           />
         </>
       ) : (
-        <ScrollView contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.xl }}>
-          <View style={styles.filterRow}>
-            {CALENDAR_KINDS.map((k) => {
-              const slot = shownSlots.indexOf(k);
-              const on = slot >= 0;
-              return (
-                <Pressable
-                  key={k}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on }}
-                  onPress={() => toggleKind(k)}
-                  style={[styles.filterChip, styles.seriesChip, { backgroundColor: on ? colors.surfaceSunken : 'transparent' }]}
-                >
-                  {on && <View style={[styles.chipSwatch, { backgroundColor: SERIES_COLORS[scheme][slot] }]} />}
-                  <Text style={{ fontFamily: on ? fontFamily.bodyBold : fontFamily.bodyMedium, fontSize: 12, color: on ? colors.ink : colors.inkSecondary }}>
+        <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.xl }}>
+          <Text style={styles.disclaimer}>{t('history.disclaimer')}</Text>
+
+          <View>
+            <Text style={styles.sectionHeader}>{t('history.totals7')}</Text>
+            <View style={styles.tiles}>
+              {tileKinds.map((k) => (
+                <View key={k} style={styles.tile} accessible>
+                  <Text style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                     {t(KIND_LABEL[k])}
                   </Text>
-                </Pressable>
+                  <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                    {k === 'bottle' && totals.bottle > 0 ? `${totals.bottle} · ${bottleMl} ml` : `${totals[k]}`}
+                  </Text>
+                  <Text style={styles.tileDetail}>{t('history.perDayAvg', { value: formatAverage(totals[k] / 7) })}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.chipRow}>
+            {CALENDAR_KINDS.map((k) => {
+              const slot = shownSlots.indexOf(k);
+              return (
+                <FilterChip
+                  key={k}
+                  role="checkbox"
+                  label={t(KIND_LABEL[k])}
+                  selected={slot >= 0}
+                  swatch={slot >= 0 ? SERIES_COLORS[scheme][slot] : undefined}
+                  onPress={() => toggleKind(k)}
+                />
               );
             })}
           </View>
@@ -303,43 +320,61 @@ export function HistoricoScreen() {
           </Text>
 
           {profileLoaded && <TrendsCalendar series={calendarSeries} now={now} />}
-
-          <Text style={type.caption}>{t('history.totals7')}</Text>
-          {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-            <Card key={k} style={{ gap: spacing.xs }}>
-              <View style={styles.row}>
-                <Text style={type.body}>{t(KIND_LABEL[k])}</Text>
-                <Text style={[type.body, { fontFamily: fontFamily.bodyBold }]}>{totals[k]}</Text>
-              </View>
-              <View style={styles.barTrack}>
-                <View style={[styles.barFill, { width: `${(totals[k] / maxTotal) * 100}%`, backgroundColor: KIND_COLOR[k] }]} />
-              </View>
-            </Card>
-          ))}
         </ScrollView>
       )}
     </SafeAreaView>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
-  toggleRow: { flexDirection: 'row', gap: spacing.sm },
-  toggleChip: { flex: 1, paddingVertical: 10, borderRadius: radii.pill, alignItems: 'center' },
-  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  sectionHeader: {
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 13,
-    color: colors.inkSecondary,
-    backgroundColor: colors.paper,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
+/** "1,7" / "1.7" — one decimal, the language's own separator. */
+function formatAverage(value: number): string {
+  const rounded = (Math.round(value * 10) / 10).toFixed(1);
+  return i18n.language === 'en' ? rounded : rounded.replace('.', ',');
+}
+
+// Figma "Histórico" / "Histórico 2" (#114): entries as outlined pills with the
+// time on the right; Tendências as white tiles with a soft shadow.
+const useStyles = createStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: 23, gap: spacing.md },
+  chipBar: { flexShrink: 0, marginHorizontal: -23 },
+  chipScroll: { flexGrow: 0 },
+  chipLine: { flexDirection: 'row', gap: spacing.sm, paddingHorizontal: 23, paddingVertical: 6 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: 6 },
+  sectionHeader: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink, marginBottom: -spacing.xs },
+  entry: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingLeft: 12,
+    paddingRight: 20,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: colors.cardOutline,
+    backgroundColor: colors.surface,
+    boxShadow: colors.cardInnerShadow,
   },
-  seriesChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chipSwatch: { width: 10, height: 10, borderRadius: 2, borderWidth: 1, borderColor: colors.inkBorder },
-  filterChip: { paddingHorizontal: spacing.sm, paddingVertical: 6, borderRadius: radii.pill, borderWidth: 1, borderColor: colors.border },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  barTrack: { height: 10, borderRadius: radii.pill, backgroundColor: colors.surfaceSunken, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: radii.pill },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: colors.inkBorder },
+  entryLabel: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink },
+  entryDetail: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.ink },
+  entryTime: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink, fontVariant: ['tabular-nums'] },
+  disclaimer: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center', marginTop: -spacing.xs },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.lg, marginTop: spacing.md },
+  tile: {
+    width: '46%',
+    minHeight: 86,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: colors.softCardOutline,
+    backgroundColor: colors.surface,
+    boxShadow: colors.buttonShadow,
+  },
+  tileLabel: { fontFamily: fontFamily.bodyBold, fontSize: 17, color: colors.ink },
+  tileValue: { fontFamily: fontFamily.bodyExtraBold, fontSize: 24, color: colors.ink, fontVariant: ['tabular-nums'] },
+  tileDetail: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink, textAlign: 'center' },
 }));
