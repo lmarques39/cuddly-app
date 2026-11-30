@@ -54,16 +54,21 @@ export function PauseContinueButton({ session, last, now, onPause, onResume, onC
 }
 
 const useStyles = createStyles((colors, type) => ({
+  // Figma button look (#114), a size down from the tracker's main button.
   button: {
+    alignSelf: 'center',
+    minWidth: 251,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: 48,
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderColor: colors.inkBorder,
+    minHeight: 47,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: colors.choiceOutline,
     backgroundColor: colors.surface,
+    boxShadow: colors.buttonShadow,
   },
-  label: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink },
+  label: { fontFamily: fontFamily.bodyExtraBold, fontSize: 16, color: colors.ink },
 }));

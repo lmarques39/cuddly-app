@@ -11,6 +11,8 @@ type Props = {
   /** The Figma uses 22pt; rows with long labels ("Prefiro não dizer") pass less. */
   fontSize?: number;
   style?: StyleProp<ViewStyle>;
+  /** Locked — e.g. a breast side while that feed's timer runs. */
+  disabled?: boolean;
 };
 
 /**
@@ -19,15 +21,17 @@ type Props = {
  * picked one takes the Dashboard's green — plus a ✓ and a dark outline, so
  * it isn't told apart by colour alone (WCAG 2.1 1.4.1 / 1.4.11).
  */
-export function ChoiceButton({ label, selected, onPress, fontSize = 22, style }: Props) {
+export function ChoiceButton({ label, selected, onPress, fontSize = 22, style, disabled }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="radio"
       aria-checked={selected}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, selected && styles.selected, pressed && { opacity: 0.85 }, style]}
+      style={({ pressed }) => [styles.button, selected && styles.selected, pressed && { opacity: 0.85 }, disabled && !selected && { opacity: 0.5 }, style]}
     >
       {selected && <Ionicons name="checkmark" size={Math.round(fontSize * 0.9)} color={colors.goInk} />}
       <Text style={[styles.label, selected && styles.selectedLabel, { fontSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
