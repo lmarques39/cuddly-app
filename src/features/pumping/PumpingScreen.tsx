@@ -16,6 +16,7 @@ import { entryDurationMs, runningElapsedMs, withEditedTimes } from '../../utils/
 import { PauseContinueButton } from '../../components/PauseContinueButton';
 import { PumpingSide } from '../../types/records';
 import { usePumping } from './usePumping';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 const SIDES: PumpingSide[] = ['left', 'right', 'both'];
 const SIDE_LABEL = { left: 'pumping.sides.left', right: 'pumping.sides.right', both: 'pumping.sides.both' } as const satisfies Record<
@@ -79,18 +80,19 @@ export function PumpingScreen() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <FlatList
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={type.h1}>{t('pumping.title')}</Text>
+            <ScreenHeader title={t('pumping.title')} />
 
             <View style={styles.sideRow} accessibilityRole="radiogroup" accessibilityLabel={t('pumping.side')}>
               {SIDES.map((s) => (
                 <Pressable
                   key={s}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: side === s, disabled: runningSince != null }}
+                  aria-checked={side === s}
+                  accessibilityState={{ disabled: runningSince != null }}
                   disabled={runningSince != null}
                   onPress={() => setSelectedSide(s)}
                   style={[
@@ -129,7 +131,7 @@ export function PumpingScreen() {
                   keyboardType="numeric"
                   style={[styles.input, showAmountError && { borderColor: colors.coral }]}
                 />
-                {showAmountError && <Text style={[type.caption, { color: colors.coral }]}>{t('pumping.amountNeeded')}</Text>}
+                {showAmountError && <Text style={[type.caption, { color: colors.errorInk }]}>{t('pumping.amountNeeded')}</Text>}
               </View>
             )}
 
@@ -229,7 +231,7 @@ export function PumpingScreen() {
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
   header: { gap: spacing.md },
   input: {
     marginTop: spacing.xs,

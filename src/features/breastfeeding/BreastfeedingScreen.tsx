@@ -15,6 +15,7 @@ import { useNow } from '../../utils/useNow';
 import { entryDurationMs, runningElapsedMs, withEditedTimes } from '../../utils/sessionTime';
 import { PauseContinueButton } from '../../components/PauseContinueButton';
 import { useBreastfeeding } from './useBreastfeeding';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 const SIDE_LABEL = { left: 'breastfeeding.sides.left', right: 'breastfeeding.sides.right' } as const;
 
@@ -38,11 +39,11 @@ export function BreastfeedingScreen() {
   const elapsed = session ? runningElapsedMs(session, now) : 0;
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <FlatList
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={type.h1}>{t('breastfeeding.title')}</Text>
+            <ScreenHeader title={t('breastfeeding.title')} />
 
             <View style={styles.sideRow}>
               {(['left', 'right'] as const).map((side) => (
@@ -148,7 +149,7 @@ export function BreastfeedingScreen() {
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
   header: { gap: spacing.md },
   sideRow: { flexDirection: 'row', gap: spacing.sm },
   sideButton: {

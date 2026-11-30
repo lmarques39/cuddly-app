@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { fontFamily, radii, spacing, touchTarget } from '../theme/tokens';
 import { createStyles, useTheme } from '../theme/ThemeProvider';
 
@@ -11,43 +11,50 @@ type Props = {
   icon?: React.ReactNode;
   full?: boolean;
   style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
+  /** Can't be pressed yet (a form not filled in) — shown faded, announced as unavailable. */
+  disabled?: boolean;
 };
 
 /** Large, one-hand-friendly tap target used for every primary action. */
-export function BigButton({ label, onPress, background, foreground, icon, full, style }: Props) {
+export function BigButton({ label, onPress, background, foreground, icon, full, style, labelStyle, disabled }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const textColor = foreground ?? colors.surface;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: background, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: background, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
         full && styles.full,
         style,
       ]}
     >
       <View style={styles.row}>
         {icon}
-        <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+        <Text style={[styles.label, { color: textColor }, labelStyle]}>{label}</Text>
       </View>
     </Pressable>
   );
 }
 
 const useStyles = createStyles((colors, type) => ({
+  // Figma (#114): rounded rectangle, pale outline, soft drop shadow.
   button: {
     minHeight: touchTarget.minHeight,
-    borderRadius: radii.pill,
-    borderWidth: 2,
-    borderColor: colors.inkBorder,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: colors.buttonOutline,
+    boxShadow: colors.buttonShadow,
     paddingHorizontal: spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   full: { width: '100%' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  label: { fontFamily: fontFamily.bodyBold, fontSize: 15.5 },
+  label: { fontFamily: fontFamily.bodyExtraBold, fontSize: 17 },
 }));

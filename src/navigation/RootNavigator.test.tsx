@@ -159,22 +159,81 @@ it('opening a running timer from another tab keeps the Registar hub underneath, 
 });
 
 it('starts a timer straight from a Início tile and opens it, with the hub to go back to (#128)', async () => {
-  await AsyncStorage.clear(); // no birth date → Grávida mode: just the Contração tile
+  // Pós-parto mode — the quick-log tiles (Grávida has the Dashboard button instead, #114).
+  await AsyncStorage.setItem(STORAGE_KEYS.babyProfile, JSON.stringify({ birthDate: Date.now() - 30 * 24 * 60 * 60 * 1000 }));
   const navigationRef = createNavigationContainerRef();
   await renderApp(navigationRef);
 
   await act(async () => {
-    fireEvent.press(await screen.findByRole('button', { name: 'Contração, Iniciar' }));
+    fireEvent.press(await screen.findByRole('button', { name: 'Sono, Iniciar' }));
   });
 
-  // Already counting — the next tap on the screen's own button stops it.
-  expect(await screen.findByRole('button', { name: 'Parar contração' })).toBeTruthy();
   const registar = navigationRef.getRootState()?.routes.find((r) => r.name === 'Registar');
-  expect(registar?.state?.routes?.map((r) => r.name)).toEqual(['RegistarHub', 'Contrações']);
+  expect(registar?.state?.routes?.map((r) => r.name)).toEqual(['RegistarHub', 'Sono']);
 
   // Going back to Início, the tile now says it's running and only reopens it.
   await act(async () => {
     fireEvent.press(screen.getByText('Início'));
   });
-  expect(await screen.findByRole('button', { name: 'Contração, A decorrer' })).toBeTruthy();
+  expect(await screen.findByRole('button', { name: 'Sono, A decorrer' })).toBeTruthy();
+  await AsyncStorage.clear();
+});
+
+it('starts and stops a contraction right on the Grávida Início, without leaving it (Figma Dashboard, #114)', async () => {
+  await AsyncStorage.clear(); // no birth date → Grávida mode
+  const navigationRef = createNavigationContainerRef();
+  await renderApp(navigationRef);
+
+  expect(await screen.findByText('00:00:00')).toBeTruthy();
+  await act(async () => {
+    fireEvent.press(await screen.findByRole('button', { name: 'Iniciar contração' }));
+  });
+
+  // Still on Início, now counting, with the button turned into Parar.
+  const root = navigationRef.getRootState();
+  expect(root?.routes[root.index]?.name).toBe('Início');
+  await act(async () => {
+    fireEvent.press(await screen.findByRole('button', { name: 'Parar contração' }));
+  });
+
+  // The finished contraction is saved and listed in the Dashboard's history.
+  expect(await screen.findByRole('button', { name: 'Iniciar contração' })).toBeTruthy();
+  await waitFor(() => expect(screen.queryByText('Ainda sem contrações registadas.')).toBeNull());
+  await AsyncStorage.clear();
+});
+
+it('pushed screens get a back arrow in their banner that returns to the hub; hubs have none (#114)', async () => {
+  await renderApp();
+
+  await act(async () => {
+    fireEvent.press(screen.getByText('Perfil'));
+  });
+  expect(await screen.findByText('Cuidadores')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
+
+  await act(async () => {
+    fireEvent.press(await screen.findByText('Notificações'));
+  });
+  await act(async () => {
+    fireEvent.press(await screen.findByRole('button', { name: 'Voltar' }));
+  });
+
+  // Back on the Perfil hub.
+  expect(await screen.findByText('Cuidadores')).toBeTruthy();
+  expect(screen.queryByText('Só lembretes que tu crias — nunca notificações push de marketing.')).toBeNull();
+});
+
+it('shows the baby card, measures and quick log on the Pós-parto Início (Figma Inicio-pós parto, #114)', async () => {
+  await AsyncStorage.setItem(
+    STORAGE_KEYS.babyProfile,
+    JSON.stringify({ name: 'Manuel', birthDate: Date.now() - 132 * 24 * 60 * 60 * 1000, weightKg: 6.2, heightCm: 61 }),
+  );
+  await renderApp();
+
+  expect(await screen.findByText('Sobre o teu bebé:')).toBeTruthy();
+  expect(screen.getByText('6,2 kg')).toBeTruthy();
+  expect(screen.getByText('61 cm')).toBeTruthy();
+  expect(screen.getByText('4m 1s')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Sono, Iniciar' })).toBeTruthy();
+  await AsyncStorage.clear();
 });

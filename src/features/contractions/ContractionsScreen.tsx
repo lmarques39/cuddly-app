@@ -13,6 +13,7 @@ import { formatClock, formatDuration } from '../../utils/time';
 import { useNow } from '../../utils/useNow';
 import { entryDurationMs, withEditedTimes } from '../../utils/sessionTime';
 import { useContractions } from './useContractions';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 export function ContractionsScreen() {
   const { t } = useTranslation();
@@ -28,11 +29,11 @@ export function ContractionsScreen() {
   const lastInterval = entries.length > 0 ? now - entries[0].startedAt : null;
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <FlatList
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={type.h1}>{t('contractions.title')}</Text>
+            <ScreenHeader title={t('contractions.title')} />
 
             <View style={styles.statsRow}>
               <Card style={styles.statCard}>
@@ -100,7 +101,7 @@ export function ContractionsScreen() {
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
   header: { gap: spacing.md },
   statsRow: { flexDirection: 'row', gap: spacing.sm },
   statCard: { flex: 1 },

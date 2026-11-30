@@ -35,7 +35,7 @@ export function LanguagePicker() {
             <Pressable
               key={option}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              aria-checked={selected}
               accessibilityLabel={t('language.a11y', { option: label })}
               onPress={() => choose(option)}
               style={[styles.pill, selected && styles.pillOn]}

@@ -82,6 +82,6 @@ const useStyles = createStyles((colors, type) => ({
     fontSize: 15,
     color: colors.ink,
   },
-  errorText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.coral },
+  errorText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.errorInk },
   successText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.ink },
 }));

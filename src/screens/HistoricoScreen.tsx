@@ -20,6 +20,7 @@ import { CalendarSeries, TrendsCalendar } from '../features/history/TrendsCalend
 import { MAX_SERIES, SERIES_COLORS, Slots, toggleSlot } from '../features/history/chartSeries';
 import { useBabyProfile } from '../features/profile/useBabyProfile';
 import { entryDurationMs } from '../utils/sessionTime';
+import { ScreenHeader } from '../components/ScreenHeader';
 
 type Kind = 'contraction' | 'breastfeeding' | 'sono' | 'pumping' | 'bottle' | 'diaper' | 'food';
 // allDay: only the day is known (a food tried "today"), so no clock time is shown.
@@ -213,8 +214,8 @@ export function HistoricoScreen() {
   }, [shownSlots, scheme, breastfeeding, sono, pumping, contractions, bottle, diapers, t]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('history.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('history.title')} />
 
       <View style={styles.toggleRow}>
         {(['linha', 'tendencias'] as const).map((v) => (
@@ -297,7 +298,7 @@ export function HistoricoScreen() {
               );
             })}
           </View>
-          <Text style={[type.caption, slotsFull && { color: colors.coral }]}>
+          <Text style={[type.caption, slotsFull && { color: colors.errorInk }]}>
             {t('history.calendar.pickHint', { count: MAX_SERIES })}
           </Text>
 
@@ -322,7 +323,7 @@ export function HistoricoScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   toggleRow: { flexDirection: 'row', gap: spacing.sm },
   toggleChip: { flex: 1, paddingVertical: 10, borderRadius: radii.pill, alignItems: 'center' },
   filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },

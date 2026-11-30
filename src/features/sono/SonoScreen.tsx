@@ -14,6 +14,7 @@ import { useNow } from '../../utils/useNow';
 import { entryDurationMs, runningElapsedMs, withEditedTimes } from '../../utils/sessionTime';
 import { PauseContinueButton } from '../../components/PauseContinueButton';
 import { useSono } from './useSono';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 /**
  * Deliberately simple/unstyled-to-the-Figma UI — same visual pattern as
@@ -32,11 +33,11 @@ export function SonoScreen() {
   const elapsed = session ? runningElapsedMs(session, now) : 0;
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <FlatList
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={type.h1}>{t('sono.title')}</Text>
+            <ScreenHeader title={t('sono.title')} />
 
             <Card style={styles.statCard}>
               <Text style={type.caption}>{session?.pausedAt != null ? t('trackers.paused') : t('trackers.currentDuration')}</Text>
@@ -92,7 +93,7 @@ export function SonoScreen() {
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
   header: { gap: spacing.md },
   statCard: {},
   listTitle: { marginTop: spacing.sm },

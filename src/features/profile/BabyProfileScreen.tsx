@@ -9,6 +9,7 @@ import { fontFamily, radii, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { useSavedFlash } from '../../utils/useSavedFlash';
 import { useBabyProfile } from './useBabyProfile';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 export function BabyProfileScreen() {
   const { t } = useTranslation();
@@ -36,8 +37,8 @@ export function BabyProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('babyProfile.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('babyProfile.title')} />
       <Text style={type.caption}>
         {t('babyProfile.mode', { mode: t(`babyProfile.modes.${mode}`) })}
       </Text>
@@ -68,7 +69,7 @@ export function BabyProfileScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,

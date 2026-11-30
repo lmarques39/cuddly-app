@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { Image, Pressable, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { BigButton } from '../../components/BigButton';
+import { Image, ImageSourcePropType, Pressable, Text, View } from 'react-native';
 import { PasswordField } from '../../components/PasswordField';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
-import { createStyles, useTheme } from '../../theme/ThemeProvider';
+import { TextField } from '../../components/TextField';
+import { fontFamily, spacing } from '../../theme/tokens';
+import { createStyles } from '../../theme/ThemeProvider';
+import { AuthError, AuthLabel, AuthLayout } from './AuthLayout';
 import { useGoogleSignIn } from './useGoogleSignIn';
+
+const USER_ICON = require('../../../assets/design/field_user.png');
+const PASSWORD_ICON = require('../../../assets/design/field_password.png');
+const SIGN_IN_ICON = require('../../../assets/design/auth_sign_in.png');
+const CREATE_ACCOUNT_ICON = require('../../../assets/design/auth_create_account.png');
+const GOOGLE_ICON = require('../../../assets/design/google.png');
 
 type Props = {
   onLogin: (email: string, password: string) => void;
@@ -16,9 +22,20 @@ type Props = {
   error?: string | null;
 };
 
+/** A hand-drawn round button with its label on top — "Entrar" / "Criar conta". */
+function RoundAction({ label, icon, size, onPress }: { label: string; icon: ImageSourcePropType; size: { width: number; height: number }; onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.roundAction, pressed && styles.pressed]}>
+      <Text style={styles.roundLabel}>{label}</Text>
+      <Image source={icon} style={size} accessibilityIgnoresInvertColors />
+    </Pressable>
+  );
+}
+
+/** Figma "Pagina Inicial" (#114). */
 export function LoginScreen({ onLogin, onContinueWithGoogle, onCreateAccount, onForgotPassword, error }: Props) {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
   const styles = useStyles();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -27,118 +44,85 @@ export function LoginScreen({ onLogin, onContinueWithGoogle, onCreateAccount, on
   const shownError = error ?? google.error;
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.content}>
-        <View style={styles.brand}>
-          <Image source={require('../../../assets/cuddly-logo.png')} style={styles.logo} resizeMode="contain" accessibilityLabel="Cuddly" />
-          <Text style={[type.caption, styles.tagline]}>{t('auth.login.tagline')}</Text>
-        </View>
+    <AuthLayout logo="large" bottomArt>
+      {shownError && <AuthError message={shownError} />}
 
-        <View style={{ gap: spacing.md }}>
-          {shownError && (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{shownError}</Text>
-            </View>
-          )}
-
-          <View>
-            <Text style={type.caption}>{t('auth.email')}</Text>
-            <TextInput
-              value={email}
-              onChangeText={setEmail}
-              placeholder={t('auth.emailPlaceholder')}
-              placeholderTextColor={colors.inkMuted}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              style={styles.input}
-            />
-          </View>
-
-          <View>
-            <View style={styles.row}>
-              <Text style={type.caption}>{t('auth.password')}</Text>
-              <Pressable onPress={onForgotPassword} hitSlop={8}>
-                <Text style={[type.caption, styles.link]}>{t('auth.login.forgot')}</Text>
-              </Pressable>
-            </View>
-            <PasswordField value={password} onChangeText={setPassword} placeholder="••••••••" />
-          </View>
-
-          <BigButton
-            label={t('auth.login.signIn')}
-            background={colors.action}
-            foreground={colors.actionInk}
-            onPress={() => onLogin(email, password)}
-            full
-            style={{ marginTop: spacing.xs }}
+      <View style={styles.fields}>
+        <View>
+          <AuthLabel centered>{t('auth.email')}</AuthLabel>
+          <TextField
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t('auth.emailPlaceholder')}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            accessibilityLabel={t('auth.email')}
+            icon={USER_ICON}
+            iconStyle={styles.userIcon}
           />
-
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={[type.caption, { color: colors.inkMuted }]}>{t('auth.login.or')}</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <Pressable
-            onPress={google.start}
-            disabled={!google.available}
-            style={[styles.googleButton, !google.available && { opacity: 0.5 }]}
-          >
-            <Text style={styles.googleLabel}>{t('auth.login.google')}</Text>
-          </Pressable>
         </View>
-
-        <View style={styles.footerRow}>
-          <Text style={type.caption}>{t('auth.login.noAccount')}</Text>
-          <Pressable onPress={onCreateAccount}>
-            <Text style={[type.caption, styles.link, { fontFamily: fontFamily.bodyBold }]}>{t('auth.login.createAccount')}</Text>
-          </Pressable>
+        <View>
+          <AuthLabel centered>{t('auth.password')}</AuthLabel>
+          <PasswordField
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            accessibilityLabel={t('auth.password')}
+            icon={PASSWORD_ICON}
+            iconStyle={styles.passwordIcon}
+            containerStyle={{ marginTop: 0 }}
+          />
         </View>
       </View>
-    </SafeAreaView>
+
+      <View style={styles.actions}>
+        <RoundAction label={t('auth.login.signIn')} icon={SIGN_IN_ICON} size={{ width: 84, height: 84 }} onPress={() => onLogin(email, password)} />
+        <RoundAction label={t('auth.login.createAccount')} icon={CREATE_ACCOUNT_ICON} size={{ width: 84, height: 82 }} onPress={onCreateAccount} />
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('auth.login.google')}
+        onPress={google.start}
+        disabled={!google.available}
+        hitSlop={8}
+        style={({ pressed }) => [styles.google, !google.available && styles.disabled, pressed && styles.pressed]}
+      >
+        <Image source={GOOGLE_ICON} style={styles.googleIcon} accessibilityIgnoresInvertColors />
+      </Pressable>
+
+      <Pressable accessibilityRole="button" onPress={onForgotPassword} style={({ pressed }) => [styles.forgot, pressed && styles.pressed]}>
+        <Text style={styles.forgotLabel}>{t('auth.login.forgotPassword')}</Text>
+      </Pressable>
+    </AuthLayout>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  content: { flex: 1, justifyContent: 'center', gap: spacing.xl, paddingHorizontal: spacing.lg },
-  brand: { alignItems: 'center', gap: spacing.sm },
-  // The logo carries the "CUDDLY" wordmark itself. Kept at the source's own
-  // size (289×265) or below, since that export is all there is so far.
-  logo: { width: 200, height: 183 },
-  tagline: { textAlign: 'center' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  link: { color: colors.primary },
-  input: {
-    marginTop: spacing.xs,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
+// Gaps follow the Figma frame (402×874): fields 333pt wide, the round
+// buttons 33pt under them, Google 60pt lower, then the pill 37pt below.
+const useStyles = createStyles((colors) => ({
+  fields: { marginHorizontal: 11, gap: 13 },
+  userIcon: { width: 35, height: 35 },
+  passwordIcon: { width: 33, height: 33 },
+  actions: { flexDirection: 'row', justifyContent: 'center', gap: 51, marginTop: 20 },
+  roundAction: { alignItems: 'center', gap: 2 },
+  roundLabel: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  google: { alignSelf: 'center', marginTop: 44 },
+  googleIcon: { width: 51, height: 51 },
+  forgot: {
+    alignSelf: 'center',
+    marginTop: 21,
+    minHeight: 35,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontFamily: fontFamily.body,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
-  googleButton: {
-    minHeight: 56,
-    borderRadius: radii.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 39,
+    borderWidth: 0.5,
+    borderColor: colors.fieldOutline,
+    backgroundColor: colors.pillBg,
+    boxShadow: colors.pillShadow,
   },
-  googleLabel: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
-  footerRow: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
-  errorBox: {
-    backgroundColor: colors.coralBg,
-    borderWidth: 1.5,
-    borderColor: colors.coral,
-    borderRadius: radii.sm,
-    padding: spacing.md,
-  },
-  errorText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.coral },
+  forgotLabel: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  pressed: { opacity: 0.7 },
+  disabled: { opacity: 0.4 },
 }));

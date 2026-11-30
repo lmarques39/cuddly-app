@@ -22,6 +22,7 @@ import { useSavedFlash } from '../../utils/useSavedFlash';
 import { usesPassword } from './deleteAccount';
 import { feedbackUrl } from './feedbackLink';
 import { useCurrentMember } from './useCurrentMember';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Nav = NativeStackNavigationProp<PerfilStackParamList, 'PerfilHub'>;
 
@@ -59,10 +60,10 @@ export function PerfilScreen() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       {/* Scrolls now that the list is longer — on a small phone "Terminar sessão" fell off the bottom. */}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={type.h1}>{t('profile.title')}</Text>
+        <ScreenHeader title={t('profile.title')} />
 
         <Card style={{ gap: spacing.xs }}>
           {editingName ? (
@@ -157,7 +158,7 @@ export function PerfilScreen() {
 
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  content: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logoutButton: {
     minHeight: 52,
@@ -167,7 +168,7 @@ const useStyles = createStyles((colors, type) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoutLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.coral },
+  logoutLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.errorInk },
   devButton: {
     minHeight: 48,
     borderRadius: radii.lg,

@@ -19,7 +19,7 @@ export function OptionPills<T extends string>({ options, value, onChange, label 
         <Pressable
           key={option}
           accessibilityRole="radio"
-          accessibilityState={{ selected: value === option }}
+          aria-checked={value === option}
           onPress={() => onChange(option)}
           style={[styles.pill, value === option && styles.pillOn]}
         >

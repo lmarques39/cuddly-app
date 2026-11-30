@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { CommonActions } from '@react-navigation/native';
-import { BottomTabBar, BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { View } from 'react-native';
@@ -23,57 +22,18 @@ import { SonoScreen } from '../features/sono/SonoScreen';
 import { HistoricoScreen } from '../screens/HistoricoScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { RegistarScreen } from '../screens/RegistarScreen';
-import { fontFamily } from '../theme/tokens';
-import { useTheme } from '../theme/ThemeProvider';
 import { ActiveSessionKind } from '../types/records';
+import { CuddlyTabBar } from './CuddlyTabBar';
 import { PerfilStackParamList, RegistarStackParamList, RootTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 const RegistarStack = createNativeStackNavigator<RegistarStackParamList>();
 const PerfilStack = createNativeStackNavigator<PerfilStackParamList>();
 
-// Each tab keeps its own colour identity (wireframe convention) instead of
-// a single active/inactive tint — only the icon fill (outline vs solid)
-// changes with focus.
-const TAB_COLOR = {
-  Início: '#D9A22C',
-  Registar: '#C9932E',
-  Histórico: '#D6748F',
-  Perfil: '#4E7CAA',
-} as const;
-
-const TAB_ICON = {
-  Início: 'home',
-  Registar: 'checkbox',
-  Histórico: 'time',
-  Perfil: 'person',
-} as const;
-
-function makeTabBarIcon(tab: keyof typeof TAB_ICON) {
-  function TabIcon({ focused, size }: { focused: boolean; size: number }) {
-    return (
-      <Ionicons
-        name={focused ? TAB_ICON[tab] : (`${TAB_ICON[tab]}-outline` as const)}
-        size={size}
-        color={TAB_COLOR[tab]}
-      />
-    );
-  }
-  TabIcon.displayName = `TabIcon(${tab})`;
-  return TabIcon;
-}
-
-// pushed screens keep their own in-content <Text style={type.h1}> title, so the
-// native header is trimmed down to just a back chevron over a matching background
+// Every screen draws its own ScreenHeader (doodles + banner, with the back
+// arrow on pushed screens), so the native header is off throughout (#114).
 function useNestedStackScreenOptions() {
-  const { colors } = useTheme();
-  return {
-    headerShown: true,
-    headerTitle: '',
-    headerShadowVisible: false,
-    headerStyle: { backgroundColor: colors.paper },
-    headerTintColor: colors.ink,
-  } as const;
+  return { headerShown: false } as const;
 }
 
 function RegistarNavigator() {
@@ -132,32 +92,24 @@ function TabBarWithActiveSessions(props: BottomTabBarProps) {
   return (
     <View>
       <ActiveSessionsBar hideKind={hideKind} onOpen={openSession} />
-      <BottomTabBar {...props} />
+      <CuddlyTabBar {...props} />
     </View>
   );
 }
 
 export function RootNavigator() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   return (
-    <Tab.Navigator
-      tabBar={(props) => <TabBarWithActiveSessions {...props} />}
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.inkBorder, borderTopWidth: 2 },
-        tabBarLabelStyle: { fontFamily: fontFamily.bodyBold, fontSize: 10.5 },
-      }}
-    >
+    <Tab.Navigator tabBar={(props) => <TabBarWithActiveSessions {...props} />} screenOptions={{ headerShown: false }}>
       <Tab.Screen
         name="Início"
         component={HomeScreen}
-        options={{ title: t('tabs.home'), tabBarLabel: t('tabs.home'), tabBarIcon: makeTabBarIcon('Início'), tabBarActiveTintColor: TAB_COLOR.Início, tabBarInactiveTintColor: TAB_COLOR.Início }}
+        options={{ title: t('tabs.home'), tabBarLabel: t('tabs.home') }}
       />
       <Tab.Screen
         name="Registar"
         component={RegistarNavigator}
-        options={{ title: t('tabs.register'), tabBarLabel: t('tabs.register'), tabBarIcon: makeTabBarIcon('Registar'), tabBarActiveTintColor: TAB_COLOR.Registar, tabBarInactiveTintColor: TAB_COLOR.Registar }}
+        options={{ title: t('tabs.register'), tabBarLabel: t('tabs.register') }}
         listeners={({ navigation, route }) => ({
           // Leaving the tab resets its nested stack back to the hub screen —
           // otherwise React Navigation keeps you exactly where you were
@@ -184,12 +136,12 @@ export function RootNavigator() {
       <Tab.Screen
         name="Histórico"
         component={HistoricoScreen}
-        options={{ title: t('tabs.history'), tabBarLabel: t('tabs.history'), tabBarIcon: makeTabBarIcon('Histórico'), tabBarActiveTintColor: TAB_COLOR.Histórico, tabBarInactiveTintColor: TAB_COLOR.Histórico }}
+        options={{ title: t('tabs.history'), tabBarLabel: t('tabs.history') }}
       />
       <Tab.Screen
         name="Perfil"
         component={PerfilNavigator}
-        options={{ title: t('tabs.profile'), tabBarLabel: t('tabs.profile'), tabBarIcon: makeTabBarIcon('Perfil'), tabBarActiveTintColor: TAB_COLOR.Perfil, tabBarInactiveTintColor: TAB_COLOR.Perfil }}
+        options={{ title: t('tabs.profile'), tabBarLabel: t('tabs.profile') }}
         listeners={({ navigation, route }) => ({
           blur: () => {
             const state = navigation.getState();

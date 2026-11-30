@@ -1,7 +1,6 @@
 // i18n must be initialised before any screen renders (#118).
 import i18n, { initLanguage } from './src/i18n';
-import { Karla_400Regular, Karla_500Medium, Karla_700Bold } from '@expo-google-fonts/karla';
-import { Fredoka_500Medium, Fredoka_600SemiBold } from '@expo-google-fonts/fredoka';
+import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
@@ -118,11 +117,10 @@ function AppContent() {
     return { ...base, colors: { ...base.colors, background: colors.paper, card: colors.surface, text: colors.ink, border: colors.inkBorder, primary: colors.primary } };
   }, [scheme, colors]);
   const [fontsLoaded] = useFonts({
-    Fredoka_500Medium,
-    Fredoka_600SemiBold,
-    Karla_400Regular,
-    Karla_500Medium,
-    Karla_700Bold,
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
   });
   const [authChecked, setAuthChecked] = useState(false);
   const [user, setUser] = useState<User | null>(null);

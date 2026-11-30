@@ -71,5 +71,5 @@ it('Perfil → Aparência switches the theme', async () => {
   });
 
   expect(seen).toBe('dark');
-  expect(screen.getByRole('radio', { name: 'Aparência: Escuro' }).props.accessibilityState).toMatchObject({ selected: true });
+  expect(screen.getByRole('radio', { name: 'Aparência: Escuro', checked: true })).toBeTruthy();
 });

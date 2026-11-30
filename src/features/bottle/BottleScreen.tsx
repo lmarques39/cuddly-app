@@ -10,6 +10,7 @@ import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { BottleType } from '../../types/records';
 import { formatClock } from '../../utils/time';
 import { useBottle } from './useBottle';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 const TYPE_LABEL = {
   breastmilk: 'bottleTypes.breastmilk',
@@ -34,11 +35,11 @@ export function BottleScreen() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <FlatList
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={type.h1}>{t('bottle.title')}</Text>
+            <ScreenHeader title={t('bottle.title')} />
 
             <Card style={{ gap: spacing.md }}>
               <View>
@@ -106,7 +107,7 @@ export function BottleScreen() {
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xl, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
   header: { gap: spacing.md },
   input: {
     borderWidth: 1.5,
