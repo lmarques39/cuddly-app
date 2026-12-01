@@ -24,8 +24,6 @@ type Props = {
   mode: AppMode;
   /** The breast the next feed should start on (useBreastfeeding's suggestion). */
   suggestedSide: BreastSide;
-  /** One slim row instead of the big grid — fits between the Figma Início's cards (#114). */
-  compact?: boolean;
 };
 
 /**
@@ -35,7 +33,7 @@ type Props = {
  * the timer paused; the rest just open their screen. A timer that's
  * already running is only opened, never restarted.
  */
-export function QuickLogTiles({ mode, suggestedSide, compact }: Props) {
+export function QuickLogTiles({ mode, suggestedSide }: Props) {
   const { t } = useTranslation();
   const styles = useStyles();
   const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList, 'Início'>>();
@@ -61,7 +59,7 @@ export function QuickLogTiles({ mode, suggestedSide, compact }: Props) {
   };
 
   return (
-    <View style={[styles.grid, compact && styles.row]}>
+    <View style={styles.grid}>
       {tiles.map((tile) => {
         const running = tile.timer != null && sessions[tile.timer] != null;
         const hint = tile.timer ? (running ? t('home.quickRunning') : t('home.quickStart')) : t('home.quickOpen');
@@ -71,15 +69,15 @@ export function QuickLogTiles({ mode, suggestedSide, compact }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`${tile.label}, ${hint}`}
             onPress={() => open(tile)}
-            style={({ pressed }) => [styles.tile, compact && styles.compactTile, { backgroundColor: tile.colors.bg, opacity: pressed ? 0.85 : 1 }]}
+            style={({ pressed }) => [styles.tile, { backgroundColor: tile.colors.bg, opacity: pressed ? 0.85 : 1 }]}
           >
-            <Ionicons name={tile.icon} size={compact ? 18 : 22} color={tile.colors.ink} aria-hidden />
-            <Text style={[styles.label, compact && styles.compactLabel, { color: tile.colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Ionicons name={tile.icon} size={28} color={tile.colors.ink} aria-hidden />
+            <Text style={[styles.label, { color: tile.colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {tile.label}
             </Text>
             <View style={styles.hintRow}>
-              {tile.timer && !running && <Ionicons name="play" size={11} color={tile.colors.ink} aria-hidden />}
-              <Text style={[styles.hint, compact && styles.compactHint, { color: tile.colors.ink }]} numberOfLines={1}>
+              {tile.timer && !running && <Ionicons name="play" size={13} color={tile.colors.ink} aria-hidden />}
+              <Text style={[styles.hint, { color: tile.colors.ink }]} numberOfLines={1}>
                 {hint}
               </Text>
             </View>
@@ -96,21 +94,18 @@ const useStyles = createStyles((colors, type) => ({
   tile: {
     flexBasis: '30%',
     flexGrow: 1,
-    minHeight: 88,
+    minHeight: 96,
     borderRadius: radii.button,
     borderWidth: 1,
     borderColor: colors.buttonOutline,
     boxShadow: colors.buttonShadow,
-    padding: spacing.sm,
-    gap: 2,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.md,
+    gap: 4,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  label: { fontFamily: fontFamily.bodyBold, fontSize: 14 },
+  label: { fontFamily: fontFamily.bodyBold, fontSize: 16 },
   hintRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  hint: { fontFamily: fontFamily.bodyMedium, fontSize: 11.5 },
-  row: { flexWrap: 'nowrap', gap: 6 },
-  compactTile: { flexBasis: 0, minHeight: 64, paddingHorizontal: 2, paddingVertical: 6 },
-  compactLabel: { fontSize: 10 },
-  compactHint: { fontSize: 9.5 },
+  hint: { fontFamily: fontFamily.bodyMedium, fontSize: 13 },
 }));

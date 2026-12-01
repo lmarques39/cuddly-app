@@ -24,7 +24,7 @@ export function CuddlyTabBar({ state, descriptors, navigation }: BottomTabBarPro
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
-    <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: Math.max(insets.bottom - spacing.sm, spacing.sm) }]}>
+    <View accessibilityRole="tablist" style={[styles.bar, { paddingBottom: insets.bottom + spacing.sm }]}>
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const focused = state.index === index;
