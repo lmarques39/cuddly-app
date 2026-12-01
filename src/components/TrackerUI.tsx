@@ -121,7 +121,8 @@ export function HistoryCardEmpty({ text }: { text: string }) {
 }
 
 // Figma measures: panels 357pt wide with 15 radius, the button 251×47,
-// the history card's outline #757575 with a 30 radius.
+// the history card's outline #757575 with a 30 radius. The history card is
+// sliced, so it can't use the Card's inset shadow: see historyBottom.
 const useStyles = createStyles((colors) => ({
   status: {
     alignItems: 'center',
@@ -164,7 +165,6 @@ const useStyles = createStyles((colors) => ({
     borderBottomWidth: 0,
     borderColor: colors.cardOutline,
     backgroundColor: colors.surface,
-    boxShadow: colors.cardInnerShadow,
   },
   historyTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink },
   historySummary: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink },
@@ -184,5 +184,9 @@ const useStyles = createStyles((colors) => ({
     borderTopWidth: 0,
     borderColor: colors.cardOutline,
     backgroundColor: colors.surface,
+    // Only the last slice casts the soft drop shadow (as the Perfil/Notificações
+    // list cards do): an inset shadow on the top slice alone stopped under the
+    // title on Android, leaving the rows unshaded (#165).
+    boxShadow: colors.softCardShadow,
   },
 }));
