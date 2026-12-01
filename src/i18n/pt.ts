@@ -313,8 +313,8 @@ export const pt = {
     ready: "Pronta para começar",
     start: "Iniciar",
     finish: "Terminar",
-    today_one: "Hoje: {{count}} mamada · {{duration}}",
-    today_other: "Hoje: {{count}} mamadas · {{duration}}",
+    today_one: "Hoje: {{count}} amamentação · {{duration}}",
+    today_other: "Hoje: {{count}} amamentações · {{duration}}",
   },
   bottle: {
     title: "Biberão",
