@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { BigButton } from '../../components/BigButton';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
+import { TextField } from '../../components/TextField';
+import { fontFamily, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
 
 type Props = {
@@ -16,7 +17,7 @@ type Props = {
  */
 export function InviteCaregiverForm({ onInvite }: Props) {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
@@ -42,18 +43,17 @@ export function InviteCaregiverForm({ onInvite }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={type.caption}>{t('caregivers.emailLabel')}</Text>
-      <TextInput
+      <Text style={styles.label}>{t('caregivers.emailLabel')}</Text>
+      <TextField
         value={email}
         onChangeText={(text) => {
           setEmail(text);
           setSent(false);
         }}
         placeholder={t('caregivers.emailPlaceholder')}
-        placeholderTextColor={colors.inkMuted}
+        accessibilityLabel={t('caregivers.emailLabel')}
         autoCapitalize="none"
         keyboardType="email-address"
-        style={styles.input}
       />
 
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -61,10 +61,12 @@ export function InviteCaregiverForm({ onInvite }: Props) {
 
       <BigButton
         label={sending ? t('caregivers.inviting') : t('caregivers.invite')}
-        background={canSubmit ? colors.action : colors.surfaceSunken}
-        foreground={canSubmit ? colors.actionInk : colors.inkMuted}
+        background={colors.go}
+        foreground={colors.goInk}
         onPress={handleInvite}
-        full
+        disabled={!canSubmit}
+        style={styles.button}
+        labelStyle={styles.buttonLabel}
       />
     </View>
   );
@@ -72,16 +74,9 @@ export function InviteCaregiverForm({ onInvite }: Props) {
 
 const useStyles = createStyles((colors, type) => ({
   container: { gap: spacing.sm },
-  input: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontFamily: fontFamily.body,
-    fontSize: 15,
-    color: colors.ink,
-  },
+  label: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  button: { alignSelf: 'center', minWidth: 251, minHeight: 47 },
+  buttonLabel: { fontSize: 20 },
   errorText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.errorInk },
   successText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.ink },
 }));

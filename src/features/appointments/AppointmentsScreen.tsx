@@ -138,10 +138,26 @@ export function AppointmentsScreen() {
     if (editingId === id) resetForm();
   };
 
+  const renderAppointment = (item: Appointment) => (
+    <View key={item.id} style={styles.row}>
+      <View style={[styles.bullet, item.scheduledAt < now && styles.bulletPast]} />
+      <Pressable style={styles.rowText} onPress={() => startEdit(item)}>
+        <Text style={styles.rowTitle}>{appointmentDisplayTitle(item)}</Text>
+        <Text style={styles.rowDetail}>{formatAppointment(item.scheduledAt)} · {t('common.tapToEdit')}</Text>
+        {item.notes ? (
+          <Text style={styles.rowDetail} numberOfLines={2}>
+            {item.notes}
+          </Text>
+        ) : null}
+      </Pressable>
+      <RemoveEntryButton onRemove={() => removeAppointmentAndReminder(item.id)} />
+    </View>
+  );
+
   return (
     <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <ScreenHeader title={t('appointments.title')} />
+        <ScreenHeader title={t('appointments.title')} inset={23} />
 
         <MonthCalendar
           markedDates={markedDates}
@@ -170,7 +186,7 @@ export function AppointmentsScreen() {
             </Text>
 
             <View>
-              <Text style={type.caption}>{t('appointments.type')}</Text>
+              <Text style={styles.fieldLabel}>{t('appointments.type')}</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('appointments.type')}
@@ -213,7 +229,7 @@ export function AppointmentsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('appointments.time')}</Text>
+              <Text style={styles.fieldLabel}>{t('appointments.time')}</Text>
               <TextInput
                 value={time}
                 onChangeText={setTime}
@@ -227,7 +243,7 @@ export function AppointmentsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('appointments.notes')}</Text>
+              <Text style={styles.fieldLabel}>{t('appointments.notes')}</Text>
               <TextInput
                 value={notes}
                 onChangeText={setNotes}
@@ -240,19 +256,22 @@ export function AppointmentsScreen() {
 
             <BigButton
               label={editingId != null ? t('appointments.saveChanges') : t('appointments.book')}
-              background={canSave ? colors.primary : colors.surfaceSunken}
-              foreground={canSave ? colors.primaryInk : colors.inkMuted}
+              background={colors.go}
+              foreground={colors.goInk}
               onPress={save}
-              full
+              disabled={!canSave}
+              style={styles.mainButton}
+              labelStyle={styles.mainButtonLabel}
             />
           </Card>
         ) : (
           <BigButton
             label={t('appointments.add')}
-            background={colors.primary}
-            foreground={colors.primaryInk}
+            background={colors.surface}
+            foreground={colors.ink}
             onPress={() => setFormOpen(true)}
-            full
+            style={styles.mainButton}
+            labelStyle={styles.mainButtonLabel}
           />
         )}
 
@@ -261,21 +280,11 @@ export function AppointmentsScreen() {
             {selectedKey ? t('appointments.noneOnDay') : t('appointments.none')}
           </Text>
         ) : (
-          <View style={{ gap: spacing.sm }}>
-            {[...upcoming, ...past].map((item) => (
-              <Card key={item.id} style={styles.row}>
-                <Pressable style={styles.rowText} onPress={() => startEdit(item)}>
-                  <Text style={type.body}>{appointmentDisplayTitle(item)}</Text>
-                  <Text style={type.caption}>{formatAppointment(item.scheduledAt)} · {t('common.tapToEdit')}</Text>
-                  {item.notes ? (
-                    <Text style={type.caption} numberOfLines={2}>
-                      {item.notes}
-                    </Text>
-                  ) : null}
-                </Pressable>
-                <RemoveEntryButton onRemove={() => removeAppointmentAndReminder(item.id)} />
-              </Card>
-            ))}
+          <View style={{ gap: spacing.md }}>
+            {upcoming.length > 0 && <Text style={styles.listTitle}>{t('appointments.upcoming')}</Text>}
+            {upcoming.map(renderAppointment)}
+            {past.length > 0 && <Text style={styles.listTitle}>{t('appointments.past')}</Text>}
+            {past.map(renderAppointment)}
           </View>
         )}
       </ScrollView>
@@ -285,11 +294,15 @@ export function AppointmentsScreen() {
 
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  scroll: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  scroll: { gap: spacing.lg, paddingHorizontal: 23, paddingBottom: spacing.xl },
+  // The Figma field: a pill with a thin outline and a soft inner shadow (as TextField).
   input: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
+    minHeight: 46,
+    borderRadius: 23,
+    borderWidth: 0.5,
+    borderColor: colors.fieldOutline,
+    backgroundColor: colors.fieldBg,
+    boxShadow: colors.fieldInnerShadow,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     marginTop: spacing.xs,
@@ -297,8 +310,30 @@ const useStyles = createStyles((colors, type) => ({
     fontSize: 15,
     color: colors.ink,
   },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  fieldLabel: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  mainButton: { alignSelf: 'center', minWidth: 251, minHeight: 47 },
+  mainButtonLabel: { fontSize: 20 },
+  listTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink, marginBottom: -spacing.xs },
+  // Figma "Próximas consultas": outlined pills with a pink bullet.
+  row: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingLeft: 14,
+    paddingRight: 18,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: colors.cardOutline,
+    backgroundColor: colors.surface,
+    boxShadow: colors.cardInnerShadow,
+  },
+  bullet: { width: 11, height: 11, borderRadius: 5.5, backgroundColor: colors.bullet },
+  bulletPast: { backgroundColor: colors.surfaceSunken },
   rowText: { flex: 1 },
+  rowTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 14, color: colors.ink },
+  rowDetail: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.ink },
   clearFilter: { alignSelf: 'flex-start' },
   clearFilterLabel: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.primary },
   formTarget: { backgroundColor: colors.surfaceSunken, borderRadius: radii.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },

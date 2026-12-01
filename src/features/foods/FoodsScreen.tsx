@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
 import { BigButton } from '../../components/BigButton';
 import { Card } from '../../components/Card';
+import { StatusCard, TrackerButton } from '../../components/TrackerUI';
 import { RemoveEntryButton } from '../../components/RemoveEntryButton';
 import { fontFamily, radii, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
@@ -120,10 +121,10 @@ export function FoodsScreen() {
   };
 
   const renderEntry = (entry: FoodEntry) => (
-    <Card key={entry.id} style={[styles.row, entry.reaction !== 'nenhuma' && styles.rowWithReaction]}>
+    <View key={entry.id} style={[styles.row, entry.reaction !== 'nenhuma' && styles.rowWithReaction]}>
       <Pressable style={styles.rowText} onPress={() => startEdit(entry)} accessibilityLabel={t('foods.editA11y', { food: entry.food })}>
-        <Text style={type.body}>{entry.food}</Text>
-        <Text style={type.caption}>
+        <Text style={styles.rowTitle}>{entry.food}</Text>
+        <Text style={styles.rowDetail}>
           {formatDay(entry.introducedAt)}
           {entry.preparation ? ` · ${entry.preparation}` : ''}
           {` · ${t('common.tapToEdit')}`}
@@ -136,7 +137,7 @@ export function FoodsScreen() {
         )}
       </Pressable>
       <RemoveEntryButton onRemove={() => removeEntry(entry.id)} />
-    </Card>
+    </View>
   );
 
   const withoutReaction = entries.filter((e) => e.reaction === 'nenhuma');
@@ -144,17 +145,13 @@ export function FoodsScreen() {
   return (
     <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <ScreenHeader title={t('foods.title')} />
+        <ScreenHeader title={t('foods.title')} inset={23} />
 
-        <Card style={styles.summary}>
-          <Text style={type.caption}>{t('foods.introduced')}</Text>
-          <Text style={type.data}>{entries.length}</Text>
-          {withReaction.length > 0 && (
-            <Text style={styles.reactionText}>
-              {t('foods.withReactionCount', { count: withReaction.length })}
-            </Text>
-          )}
-        </Card>
+        <StatusCard
+          label={t('foods.introduced')}
+          value={String(entries.length)}
+          detail={withReaction.length > 0 ? t('foods.withReactionCount', { count: withReaction.length }) : null}
+        />
 
         {saved.visible && <Text style={styles.savedLabel}>{t('common.saved')}</Text>}
 
@@ -168,7 +165,7 @@ export function FoodsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('foods.food')}</Text>
+              <Text style={styles.fieldLabel}>{t('foods.food')}</Text>
               <TextInput
                 value={food}
                 onChangeText={setFood}
@@ -180,7 +177,7 @@ export function FoodsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('common.day')}</Text>
+              <Text style={styles.fieldLabel}>{t('common.day')}</Text>
               <View style={styles.pillRow}>
                 {(['today', 'yesterday', 'custom'] as DayOption[]).map((option) => (
                   <Pressable
@@ -211,7 +208,7 @@ export function FoodsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('foods.preparation')}</Text>
+              <Text style={styles.fieldLabel}>{t('foods.preparation')}</Text>
               <View style={styles.pillRow}>
                 {PREPARATIONS.map((prepKey) => {
                   const option = t(`foods.preparations.${prepKey}`);
@@ -231,7 +228,7 @@ export function FoodsScreen() {
             </View>
 
             <View>
-              <Text style={type.caption}>{t('foods.reaction')}</Text>
+              <Text style={styles.fieldLabel}>{t('foods.reaction')}</Text>
               <View style={styles.pillRow}>
                 {REACTIONS.map((option) => (
                   <Pressable
@@ -262,20 +259,16 @@ export function FoodsScreen() {
 
             <BigButton
               label={editingId != null ? t('foods.saveChanges') : t('foods.save')}
-              background={canSave ? colors.domain.foods.bg : colors.surfaceSunken}
-              foreground={canSave ? colors.domain.foods.ink : colors.inkMuted}
+              background={colors.go}
+              foreground={colors.goInk}
               onPress={submit}
-              full
+              disabled={!canSave}
+              style={styles.mainButton}
+              labelStyle={styles.mainButtonLabel}
             />
           </Card>
         ) : (
-          <BigButton
-            label={t('foods.add')}
-            background={colors.domain.foods.bg}
-            foreground={colors.domain.foods.ink}
-            onPress={() => setFormOpen(true)}
-            full
-          />
+          <TrackerButton label={t('foods.add')} onPress={() => setFormOpen(true)} />
         )}
 
         {entries.length === 0 ? (
@@ -303,8 +296,10 @@ export function FoodsScreen() {
 
 const useStyles = createStyles((colors, type) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  scroll: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
-  summary: { alignItems: 'center', gap: spacing.xs },
+  scroll: { gap: spacing.lg, paddingHorizontal: 23, paddingBottom: spacing.xl },
+  fieldLabel: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  mainButton: { alignSelf: 'center', minWidth: 251, minHeight: 47 },
+  mainButtonLabel: { fontSize: 20 },
   savedLabel: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center' },
   banner: {
     flexDirection: 'row',
@@ -317,10 +312,14 @@ const useStyles = createStyles((colors, type) => ({
   },
   bannerLabel: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.ink },
   bannerCancel: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
+  // The Figma field: a pill with a thin outline and a soft inner shadow (as TextField).
   input: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
+    minHeight: 46,
+    borderRadius: 23,
+    borderWidth: 0.5,
+    borderColor: colors.fieldOutline,
+    backgroundColor: colors.fieldBg,
+    boxShadow: colors.fieldInnerShadow,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     marginTop: spacing.xs,
@@ -332,22 +331,42 @@ const useStyles = createStyles((colors, type) => ({
   hint: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.inkSecondary },
   fieldError: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
+  // Same look as ChoiceButton: white with a soft shadow, the picked one green.
   pill: {
+    minHeight: 40,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 999,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: colors.choiceOutline,
     backgroundColor: colors.surface,
+    boxShadow: colors.buttonShadow,
   },
-  pillOn: { backgroundColor: colors.domain.foods.bg, borderColor: colors.inkBorder },
-  pillReactionOn: { backgroundColor: colors.coral, borderColor: colors.inkBorder },
-  pillLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 13.5, color: colors.ink },
-  pillLabelOn: { fontFamily: fontFamily.bodyBold },
+  pillOn: { backgroundColor: colors.go, borderColor: colors.inkBorder, borderWidth: 2 },
+  pillReactionOn: { backgroundColor: colors.dangerBg, borderColor: colors.dangerOutline, borderWidth: 2 },
+  pillLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: colors.ink },
+  pillLabelOn: { fontFamily: fontFamily.bodyExtraBold },
   section: { gap: spacing.sm },
-  sectionTitle: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.inkSecondary, textTransform: 'uppercase' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowWithReaction: { borderColor: colors.coral, borderWidth: 2 },
+  sectionTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink },
+  // The Histórico entry pill.
+  row: {
+    minHeight: 56,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingLeft: 18,
+    paddingRight: 18,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: colors.cardOutline,
+    backgroundColor: colors.surface,
+    boxShadow: colors.cardInnerShadow,
+  },
+  rowWithReaction: { borderColor: colors.dangerOutline, borderWidth: 2 },
+  rowTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink },
+  rowDetail: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.ink },
   rowText: { flex: 1 },
   reactionText: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.errorInk },
 }));

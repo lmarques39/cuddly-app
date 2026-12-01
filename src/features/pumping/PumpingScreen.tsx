@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import React, { useRef, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, TextInput, View } from 'react-native';
+import { ChoiceButton } from '../../components/ChoiceButton';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
-import { BigButton } from '../../components/BigButton';
-import { Card } from '../../components/Card';
+import { TextField } from '../../components/TextField';
+import { HistoryCardBottom, HistoryCardEmpty, HistoryCardRow, HistoryCardTop, StatusCard, TrackerButton } from '../../components/TrackerUI';
 import { ManualEntryToggle } from '../../components/ManualEntryToggle';
 import { OptionPills } from '../../components/OptionPills';
 import { SessionEntryRow } from '../../components/SessionEntryRow';
 import { SessionTimesForm } from '../../components/SessionTimesForm';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
+import { fontFamily, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { formatClock, formatDuration } from '../../utils/time';
 import { useNow } from '../../utils/useNow';
@@ -26,13 +27,13 @@ const SIDE_LABEL = { left: 'pumping.sides.left', right: 'pumping.sides.right', b
 const SIDE_DETAIL = { left: 'csv.leftBreast', right: 'csv.rightBreast', both: 'csv.bothBreasts' } as const satisfies Record<PumpingSide, string>;
 
 /**
- * Deliberately simple/unstyled-to-the-Figma UI — no frame exists yet (#45)
- * — so the tracker is usable now instead of waiting on design. Swap the
- * styling later without touching usePumping.ts.
+ * Extração has no Figma frame (#45), so it borrows the other trackers'
+ * (#114): side choices, the status panel, the pink/red main button and
+ * the "Últimos registos" card.
  */
 export function PumpingScreen() {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const { entries, session, runningSince, runningSide, start, stop, pause, resume, continueLast, addManual, remove, update } = usePumping();
   const [selectedSide, setSelectedSide] = useState<PumpingSide>('both');
@@ -88,38 +89,27 @@ export function PumpingScreen() {
 
             <View style={styles.sideRow} accessibilityRole="radiogroup" accessibilityLabel={t('pumping.side')}>
               {SIDES.map((s) => (
-                <Pressable
+                <ChoiceButton
                   key={s}
-                  accessibilityRole="radio"
-                  aria-checked={side === s}
-                  accessibilityState={{ disabled: runningSince != null }}
+                  label={t(SIDE_LABEL[s])}
+                  selected={side === s}
                   disabled={runningSince != null}
                   onPress={() => setSelectedSide(s)}
-                  style={[
-                    styles.sideButton,
-                    {
-                      backgroundColor: side === s ? colors.domain.pumping.bg : colors.surface,
-                      borderColor: colors.domain.pumping.bg,
-                    },
-                  ]}
-                >
-                  <Text style={{ fontFamily: fontFamily.bodyBold, color: side === s ? colors.domain.pumping.ink : colors.ink }}>
-                    {t(SIDE_LABEL[s])}
-                  </Text>
-                </Pressable>
+                  fontSize={18}
+                />
               ))}
             </View>
 
-            <Card>
-              <Text style={type.caption}>{session?.pausedAt != null ? t('trackers.paused') : t('trackers.currentDuration')}</Text>
-              <Text style={type.data}>{formatDuration(elapsed)}</Text>
-              {runningSince != null && <Text style={type.caption}>{t('trackers.startedAt', { time: formatClock(runningSince) })}</Text>}
-            </Card>
+            <StatusCard
+              label={session?.pausedAt != null ? t('trackers.paused') : t('trackers.currentDuration')}
+              value={formatDuration(elapsed)}
+              detail={runningSince != null ? t('trackers.startedAt', { time: formatClock(runningSince) }) : null}
+            />
 
             {runningSince != null && (
               <View>
-                <Text style={type.caption}>{t('trackers.amountMl')}</Text>
-                <TextInput
+                <Text style={styles.label}>{t('trackers.amountMl')}</Text>
+                <TextField
                   ref={amountInputRef}
                   value={amountMl}
                   onChangeText={(text) => {
@@ -127,20 +117,19 @@ export function PumpingScreen() {
                     setShowAmountError(false);
                   }}
                   placeholder="120"
-                  placeholderTextColor={colors.inkMuted}
+                  accessibilityLabel={t('trackers.amountMl')}
                   keyboardType="numeric"
-                  style={[styles.input, showAmountError && { borderColor: colors.coral }]}
+                  containerStyle={showAmountError && { borderColor: colors.errorInk, borderWidth: 1.5 }}
                 />
-                {showAmountError && <Text style={[type.caption, { color: colors.errorInk }]}>{t('pumping.amountNeeded')}</Text>}
+                {showAmountError && <Text style={styles.error}>{t('pumping.amountNeeded')}</Text>}
               </View>
             )}
 
-            <BigButton
+            <TrackerButton
               label={runningSince == null ? t('pumping.start') : t('pumping.finish')}
-              background={colors.domain.pumping.bg}
-              foreground={colors.domain.pumping.ink}
+              tone={runningSince == null ? 'start' : 'stop'}
+              withTimerIcon={runningSince == null}
               onPress={runningSince == null ? () => start(selectedSide) : handleStop}
-              full
             />
 
             <PauseContinueButton
@@ -162,30 +151,31 @@ export function PumpingScreen() {
                 extraValid={canSaveManual}
                 extraFields={
                   <View>
-                    <Text style={type.caption}>{t('trackers.amountMl')}</Text>
-                    <TextInput
+                    <Text style={styles.label}>{t('trackers.amountMl')}</Text>
+                    <TextField
                       value={manualAmountMl}
                       onChangeText={setManualAmountMl}
                       placeholder="120"
-                      placeholderTextColor={colors.inkMuted}
+                      accessibilityLabel={t('trackers.amountMl')}
                       keyboardType="numeric"
-                      style={styles.input}
                     />
                   </View>
                 }
               />
             )}
 
-            <Text style={[type.caption, styles.listTitle]}>{t('trackers.latest')}</Text>
+            <HistoryCardTop title={t('home.latestTitle')} />
           </View>
         }
         data={entries}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={type.caption}>{t('trackers.none')}</Text>}
-        renderItem={({ item }) =>
-          editingId === item.id ? (
+        ListEmptyComponent={<HistoryCardEmpty text={t('trackers.none')} />}
+        ListFooterComponent={<HistoryCardBottom />}
+        renderItem={({ item }) => (
+          <HistoryCardRow>
+          {editingId === item.id ? (
             <SessionTimesForm
               heading={t('trackers.editing')}
               initial={item}
@@ -196,14 +186,13 @@ export function PumpingScreen() {
                 <>
                   <OptionPills options={SIDES} value={editSide} onChange={setEditSide} label={(s) => t(SIDE_LABEL[s])} />
                   <View>
-                    <Text style={type.caption}>{t('trackers.amountMl')}</Text>
-                    <TextInput
+                    <Text style={styles.label}>{t('trackers.amountMl')}</Text>
+                    <TextField
                       value={editAmount}
                       onChangeText={setEditAmount}
                       placeholder="120"
-                      placeholderTextColor={colors.inkMuted}
+                      accessibilityLabel={t('trackers.amountMl')}
                       keyboardType="numeric"
-                      style={styles.input}
                     />
                   </View>
                 </>
@@ -221,30 +210,21 @@ export function PumpingScreen() {
               }}
               onRemove={() => remove(item.id)}
             />
-          )
-        }
+          )}
+          </HistoryCardRow>
+        )}
       />
     </KeyboardAvoidingScreen>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
+const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-  header: { gap: spacing.md },
-  input: {
-    marginTop: spacing.xs,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    fontFamily: fontFamily.body,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  listTitle: { marginTop: spacing.sm },
-  sideRow: { flexDirection: 'row', gap: spacing.sm },
-  sideButton: { flex: 1, minHeight: 48, borderRadius: radii.lg, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  // The whole screen scrolls as one list, so a row being edited can move up
+  // above the keyboard. No gap: the history card is drawn across the rows.
+  list: { paddingHorizontal: 23, paddingBottom: spacing.xl },
+  header: { gap: spacing.lg },
+  label: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink, marginBottom: 4 },
+  error: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.errorInk },
+  sideRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 }));

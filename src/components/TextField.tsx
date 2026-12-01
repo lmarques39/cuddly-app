@@ -10,16 +10,18 @@ type Props = TextInputProps & {
   /** Something after the text — PasswordField's show/hide toggle. */
   right?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  /** The inner TextInput — e.g. to focus it when a value is missing. */
+  ref?: React.Ref<TextInput>;
 };
 
 /** The Figma text field (#114): a rounded pill with a thin outline and a soft inner shadow. */
-export function TextField({ icon, iconStyle, right, containerStyle, style, ...input }: Props) {
+export function TextField({ icon, iconStyle, right, containerStyle, style, ref, ...input }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={[styles.field, containerStyle]}>
       {icon && <Image source={icon} style={iconStyle} accessibilityIgnoresInvertColors />}
-      <TextInput placeholderTextColor={colors.inkMuted} style={[styles.input, style]} {...input} />
+      <TextInput ref={ref} placeholderTextColor={colors.inkMuted} style={[styles.input, style]} {...input} />
       {right}
     </View>
   );

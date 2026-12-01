@@ -157,17 +157,20 @@ export function MonthCalendar({ markedDates, selectedKey, onSelectDate, initialM
 const CELL = 40;
 
 const useStyles = createStyles((colors, type) => ({
+  // Figma "Consultas" (#114): a white panel with a firm dark outline, 15
+  // radius and a soft drop shadow; pink month arrows.
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.button,
     borderWidth: 2,
     borderColor: colors.inkBorder,
+    boxShadow: colors.softCardShadow,
     padding: spacing.md,
     gap: spacing.xs,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: spacing.xs },
-  nav: { fontFamily: fontFamily.bodyBold, fontSize: 22, color: colors.primary, paddingHorizontal: spacing.sm },
-  monthLabel: { fontFamily: fontFamily.display, fontSize: 16, color: colors.ink },
+  nav: { fontFamily: fontFamily.bodyExtraBold, fontSize: 22, color: colors.backArrow, paddingHorizontal: spacing.sm },
+  monthLabel: { fontFamily: fontFamily.bodyExtraBold, fontSize: 17, color: colors.ink },
   weekRow: { flexDirection: 'row', justifyContent: 'space-between' },
   weekday: {
     width: CELL, textAlign: 'center', fontFamily: fontFamily.bodyBold, fontSize: 11, color: colors.inkMuted,

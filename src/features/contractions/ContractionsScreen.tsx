@@ -1,23 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
-import { BigButton } from '../../components/BigButton';
-import { Card } from '../../components/Card';
 import { ManualEntryToggle } from '../../components/ManualEntryToggle';
+import { ScreenHeader } from '../../components/ScreenHeader';
 import { SessionEntryRow } from '../../components/SessionEntryRow';
 import { SessionTimesForm } from '../../components/SessionTimesForm';
-import { fontFamily, spacing } from '../../theme/tokens';
-import { createStyles, useTheme } from '../../theme/ThemeProvider';
+import { AlertCard, HistoryCardBottom, HistoryCardEmpty, HistoryCardRow, HistoryCardTop, StatusCard, TrackerButton } from '../../components/TrackerUI';
+import { spacing } from '../../theme/tokens';
+import { createStyles } from '../../theme/ThemeProvider';
 import { formatClock, formatDuration } from '../../utils/time';
 import { useNow } from '../../utils/useNow';
 import { entryDurationMs, withEditedTimes } from '../../utils/sessionTime';
 import { useContractions } from './useContractions';
-import { ScreenHeader } from '../../components/ScreenHeader';
 
+/** Figma "Contrações" (#114). */
 export function ContractionsScreen() {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
   const styles = useStyles();
   const { entries, runningSince, start, stop, addManual, remove, update, fiveOneOne } = useContractions();
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -36,75 +35,68 @@ export function ContractionsScreen() {
             <ScreenHeader title={t('contractions.title')} />
 
             <View style={styles.statsRow}>
-              <Card style={styles.statCard}>
-                <Text style={type.caption}>{t('trackers.currentDuration')}</Text>
-                <Text style={type.data}>{formatDuration(elapsed)}</Text>
-                {runningSince != null && <Text style={type.caption}>{t('trackers.startedAt', { time: formatClock(runningSince) })}</Text>}
-              </Card>
-              <Card style={styles.statCard}>
-                <Text style={type.caption}>{t('contractions.sinceLast')}</Text>
-                <Text style={type.data}>{lastInterval != null ? formatDuration(lastInterval) : '—'}</Text>
-              </Card>
+              <StatusCard
+                style={styles.stat}
+                label={t('trackers.currentDuration')}
+                value={formatDuration(elapsed)}
+                detail={runningSince != null ? t('trackers.startedAt', { time: formatClock(runningSince) }) : null}
+              />
+              <StatusCard style={styles.stat} label={t('contractions.sinceLast')} value={lastInterval != null ? formatDuration(lastInterval) : '—'} />
             </View>
 
-            <BigButton
+            <TrackerButton
               label={runningSince == null ? t('contractions.start') : t('contractions.stop')}
-              background={colors.domain.contractions.bg}
-              foreground={colors.domain.contractions.ink}
+              tone={runningSince == null ? 'start' : 'stop'}
+              withTimerIcon={runningSince == null}
               onPress={runningSince == null ? start : stop}
-              full
             />
 
-            {fiveOneOne && (
-              <Card style={[styles.alert, { borderColor: colors.domain.contractions.bg }]}>
-                <Text style={[type.body, { color: colors.domain.contractions.bg, fontFamily: fontFamily.bodyBold }]}>
-                  {t('contractions.fiveOneOne')}
-                </Text>
-              </Card>
-            )}
+            {fiveOneOne && <AlertCard message={t('contractions.fiveOneOne')} />}
 
             {runningSince == null && <ManualEntryToggle onSave={addManual} />}
 
-            <Text style={[type.caption, styles.listTitle]}>{t('trackers.history')}</Text>
+            <HistoryCardTop title={t('home.latestTitle')} />
           </View>
         }
         data={entries}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={type.caption}>{t('trackers.noneToday')}</Text>}
+        ListEmptyComponent={<HistoryCardEmpty text={t('trackers.noneToday')} />}
+        ListFooterComponent={<HistoryCardBottom />}
         renderItem={({ item }) => (
-          editingId === item.id ? (
-            <SessionTimesForm
-              heading={t('trackers.editing')}
-              initial={item}
-              onSave={(startedAt, endedAt) => {
-                update(withEditedTimes(item, startedAt, endedAt));
-                setEditingId(null);
-              }}
-              onCancel={() => setEditingId(null)}
-            />
-          ) : (
-            <SessionEntryRow
-              startedAt={item.startedAt}
-              durationMs={entryDurationMs(item)}
-              onPress={() => setEditingId(item.id)}
-              onRemove={() => remove(item.id)}
-            />
-          )
+          <HistoryCardRow>
+            {editingId === item.id ? (
+              <SessionTimesForm
+                heading={t('trackers.editing')}
+                initial={item}
+                onSave={(startedAt, endedAt) => {
+                  update(withEditedTimes(item, startedAt, endedAt));
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <SessionEntryRow
+                startedAt={item.startedAt}
+                durationMs={entryDurationMs(item)}
+                onPress={() => setEditingId(item.id)}
+                onRemove={() => remove(item.id)}
+              />
+            )}
+          </HistoryCardRow>
         )}
       />
     </KeyboardAvoidingScreen>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
+// Figma frame: 23pt margins, the two panels 136pt wide side by side.
+const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-  header: { gap: spacing.md },
-  statsRow: { flexDirection: 'row', gap: spacing.sm },
-  statCard: { flex: 1 },
-  alert: { borderWidth: 1.5 },
-  listTitle: { marginTop: spacing.sm },
+  // No gap: the "Últimos registos" card is drawn across the list's rows.
+  list: { paddingHorizontal: 23, paddingBottom: spacing.xl },
+  header: { gap: spacing.lg },
+  statsRow: { flexDirection: 'row', gap: spacing.lg, paddingHorizontal: 19 },
+  stat: { flex: 1 },
 }));

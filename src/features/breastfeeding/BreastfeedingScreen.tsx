@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ChoiceButton } from '../../components/ChoiceButton';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
-import { BigButton } from '../../components/BigButton';
-import { Card } from '../../components/Card';
 import { ManualEntryToggle } from '../../components/ManualEntryToggle';
 import { OptionPills } from '../../components/OptionPills';
 import { SessionEntryRow } from '../../components/SessionEntryRow';
 import { SessionTimesForm } from '../../components/SessionTimesForm';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
-import { createStyles, useTheme } from '../../theme/ThemeProvider';
+import { spacing } from '../../theme/tokens';
+import { createStyles } from '../../theme/ThemeProvider';
+import { HistoryCardBottom, HistoryCardEmpty, HistoryCardRow, HistoryCardTop, StatusCard, TrackerButton } from '../../components/TrackerUI';
 import { formatClock, formatDuration } from '../../utils/time';
 import { useNow } from '../../utils/useNow';
 import { entryDurationMs, runningElapsedMs, withEditedTimes } from '../../utils/sessionTime';
@@ -19,9 +19,9 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 
 const SIDE_LABEL = { left: 'breastfeeding.sides.left', right: 'breastfeeding.sides.right' } as const;
 
+/** Figma "Amamentação" (#114). */
 export function BreastfeedingScreen() {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
   const styles = useStyles();
   const { entries, todayEntries, todayDurationMs, session, running, start, stop, pause, resume, continueLast, addManual, remove, update, suggestedSide } =
     useBreastfeeding();
@@ -45,48 +45,34 @@ export function BreastfeedingScreen() {
           <View style={styles.header}>
             <ScreenHeader title={t('breastfeeding.title')} />
 
-            <View style={styles.sideRow}>
+            <View style={styles.sideRow} accessibilityRole="radiogroup">
               {(['left', 'right'] as const).map((side) => (
-                <Pressable
+                <ChoiceButton
                   key={side}
+                  label={t(SIDE_LABEL[side])}
+                  selected={(running?.side ?? selectedSide) === side}
                   disabled={running != null}
                   onPress={() => setSelectedSide(side)}
-                  style={[
-                    styles.sideButton,
-                    {
-                      backgroundColor: selectedSide === side ? colors.domain.breastfeeding.bg : colors.surface,
-                      borderColor: colors.domain.breastfeeding.bg,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      fontFamily: fontFamily.bodyBold,
-                      color: selectedSide === side ? colors.domain.breastfeeding.ink : colors.domain.breastfeeding.bg,
-                    }}
-                  >
-                    {t(SIDE_LABEL[side])}
-                  </Text>
-                </Pressable>
+                />
               ))}
             </View>
 
-            <Card style={styles.timerCard}>
-              <Text style={type.caption}>
-                {session?.pausedAt != null
+            <StatusCard
+              label={
+                session?.pausedAt != null
                   ? t('trackers.paused')
                   : running != null
                     ? t('breastfeeding.running', { side: t(running.side === 'left' ? 'side.left' : 'side.right') })
-                    : t('breastfeeding.ready')}
-              </Text>
-              <Text style={type.data}>{formatDuration(elapsed)}</Text>
-              {running != null && <Text style={type.caption}>{t('trackers.startedAt', { time: formatClock(running.startedAt) })}</Text>}
-            </Card>
+                    : t('breastfeeding.ready')
+              }
+              value={formatDuration(elapsed)}
+              detail={running != null ? t('trackers.startedAt', { time: formatClock(running.startedAt) }) : null}
+            />
 
-            <BigButton
+            <TrackerButton
               label={running == null ? t('breastfeeding.start') : t('breastfeeding.finish')}
-              background={colors.domain.breastfeeding.bg}
-              foreground={colors.domain.breastfeeding.ink}
+              tone={running == null ? 'start' : 'stop'}
+              withTimerIcon={running == null}
               onPress={() => {
                 if (running == null) {
                   start(selectedSide);
@@ -95,7 +81,6 @@ export function BreastfeedingScreen() {
                 // The feeding reminder restarts by itself (ActiveSessionsProvider, #123).
                 stop();
               }}
-              full
             />
 
             <PauseContinueButton session={session} last={entries[0]} now={now} onPause={pause} onResume={resume} onContinue={continueLast} />
@@ -104,61 +89,58 @@ export function BreastfeedingScreen() {
               <ManualEntryToggle onSave={(startedAt, endedAt) => addManual(selectedSide, startedAt, endedAt)} />
             )}
 
-            <Text style={type.caption}>
-              {t('breastfeeding.today', { count: todayEntries.length, duration: formatDuration(todayDurationMs) })}
-            </Text>
+            <HistoryCardTop
+              title={t('home.latestTitle')}
+              summary={t('breastfeeding.today', { count: todayEntries.length, duration: formatDuration(todayDurationMs) })}
+            />
           </View>
         }
         data={todayEntries}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={type.caption}>{t('trackers.noneToday')}</Text>}
+        ListEmptyComponent={<HistoryCardEmpty text={t('trackers.noneToday')} />}
+        ListFooterComponent={<HistoryCardBottom />}
         renderItem={({ item }) => (
-          editingId === item.id ? (
-            <SessionTimesForm
-              heading={t('trackers.editing')}
-              initial={item}
-              onSave={(startedAt, endedAt) => {
-                update({ ...withEditedTimes(item, startedAt, endedAt), side: editSide });
-                setEditingId(null);
-              }}
-              onCancel={() => setEditingId(null)}
-              extraFields={
-                <OptionPills options={['left', 'right'] as const} value={editSide} onChange={setEditSide} label={(s) => t(SIDE_LABEL[s])} />
-              }
-            />
-          ) : (
-            <SessionEntryRow
-              startedAt={item.startedAt}
-              durationMs={entryDurationMs(item)}
-              detail={t(item.side === 'left' ? 'csv.leftBreast' : 'csv.rightBreast')}
-              onPress={() => {
-                setEditingId(item.id);
-                setEditSide(item.side);
-              }}
-              onRemove={() => remove(item.id)}
-            />
-          )
+          <HistoryCardRow>
+            {editingId === item.id ? (
+              <SessionTimesForm
+                heading={t('trackers.editing')}
+                initial={item}
+                onSave={(startedAt, endedAt) => {
+                  update({ ...withEditedTimes(item, startedAt, endedAt), side: editSide });
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
+                extraFields={
+                  <OptionPills options={['left', 'right'] as const} value={editSide} onChange={setEditSide} label={(s) => t(SIDE_LABEL[s])} />
+                }
+              />
+            ) : (
+              <SessionEntryRow
+                startedAt={item.startedAt}
+                durationMs={entryDurationMs(item)}
+                detail={t(item.side === 'left' ? 'csv.leftBreast' : 'csv.rightBreast')}
+                onPress={() => {
+                  setEditingId(item.id);
+                  setEditSide(item.side);
+                }}
+                onRemove={() => remove(item.id)}
+              />
+            )}
+          </HistoryCardRow>
         )}
       />
     </KeyboardAvoidingScreen>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
+// Figma frame: 23pt margins; Esquerdo / Direito 154pt each.
+const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-  header: { gap: spacing.md },
-  sideRow: { flexDirection: 'row', gap: spacing.sm },
-  sideButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radii.lg,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  timerCard: { alignItems: 'center', gap: spacing.xs },
+  // The whole screen scrolls as one list, so a row being edited can move up
+  // above the keyboard. No gap: the history card is drawn across the rows.
+  list: { paddingHorizontal: 23, paddingBottom: spacing.xl },
+  header: { gap: spacing.lg },
+  sideRow: { flexDirection: 'row', gap: spacing.lg, paddingHorizontal: 8 },
 }));

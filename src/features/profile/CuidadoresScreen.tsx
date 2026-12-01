@@ -3,14 +3,14 @@ import React, { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BigButton } from '../../components/BigButton';
-import { Card } from '../../components/Card';
+import { IdentityCard } from '../../components/SettingsUI';
 import { IconAction } from '../../components/IconAction';
 import { inviteCaregiver } from '../caregivers/inviteCaregiver';
 import { InviteCaregiverForm } from '../caregivers/InviteCaregiverForm';
 import { removeCaregiver } from '../caregivers/removeCaregiver';
 import { useCuidadores } from '../caregivers/useCuidadores';
 import { ROLE_LABEL, ParentRole } from '../auth/RegisterParentScreen';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
+import { fontFamily, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { Invite, Member } from '../../types/records';
 import { confirmDestructive } from '../../utils/confirm';
@@ -46,35 +46,29 @@ export function CuidadoresScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={[]}>
-      <ScreenHeader title={t('caregivers.title')} />
+      <ScreenHeader title={t('caregivers.title')} inset={23} />
 
       <FlatList
         data={rows}
         keyExtractor={(row) => (row.kind === 'member' ? `member-${row.data.id}` : `invite-${row.data.id}`)}
-        contentContainerStyle={{ gap: spacing.sm, paddingBottom: spacing.lg }}
+        contentContainerStyle={{ gap: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.lg }}
         ListEmptyComponent={<Text style={type.caption}>{t('caregivers.empty')}</Text>}
         renderItem={({ item }) =>
           item.kind === 'member' ? (
-            <Card style={styles.row}>
-              <View>
-                <Text style={type.body}>{item.data.name}</Text>
-                <Text style={type.caption}>{item.data.role in ROLE_LABEL ? t(ROLE_LABEL[item.data.role as ParentRole]) : item.data.role}</Text>
-              </View>
-              {item.data.id === currentUid ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{t('caregivers.you')}</Text>
-                </View>
-              ) : (
-                <IconAction kind="remove" onPress={() => confirmRemove(item.data)} />
-              )}
-            </Card>
+            <IdentityCard
+              compact
+              name={item.data.name}
+              detail={item.data.role in ROLE_LABEL ? t(ROLE_LABEL[item.data.role as ParentRole]) : item.data.role}
+              right={
+                item.data.id === currentUid ? (
+                  <Text style={styles.you}>{t('caregivers.you')}</Text>
+                ) : (
+                  <IconAction kind="remove" onPress={() => confirmRemove(item.data)} />
+                )
+              }
+            />
           ) : (
-            <Card style={[styles.row, styles.pendingCard]}>
-              <View>
-                <Text style={type.body}>{item.data.email}</Text>
-                <Text style={type.caption}>{t('caregivers.pending', { since: formatSince(item.data.invitedAt) })}</Text>
-              </View>
-            </Card>
+            <IdentityCard compact name={item.data.email} detail={t('caregivers.pending', { since: formatSince(item.data.invitedAt) })} />
           )
         }
       />
@@ -83,26 +77,23 @@ export function CuidadoresScreen() {
         {inviting ? <InviteCaregiverForm onInvite={handleInvite} /> : null}
         <BigButton
           label={inviting ? t('common.close') : t('caregivers.invite')}
-          background={colors.action}
-          foreground={colors.actionInk}
+          background={colors.surface}
+          foreground={colors.ink}
           onPress={() => setInviting((current) => !current)}
-          full
+          style={styles.inviteButton}
+          labelStyle={styles.inviteLabel}
         />
       </View>
     </SafeAreaView>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pendingCard: { backgroundColor: colors.surfaceSunken, borderStyle: 'dashed' },
-  badge: {
-    backgroundColor: colors.cream,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-  },
-  badgeText: { fontFamily: fontFamily.bodyBold, fontSize: 12, color: colors.creamInk },
+// Figma "Cuidadores" (#114): one who-card per person — "Tu" on your own —
+// and a white "Convidar cuidador" at the bottom.
+const useStyles = createStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: 23, gap: spacing.md },
+  you: { fontFamily: fontFamily.bodyExtraBold, fontSize: 13, color: colors.ink },
   footer: { gap: spacing.sm, paddingBottom: spacing.md },
+  inviteButton: { alignSelf: 'center', minWidth: 251, minHeight: 47 },
+  inviteLabel: { fontSize: 20 },
 }));

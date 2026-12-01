@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
+import { ChoiceButton } from '../../components/ChoiceButton';
 import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
-import { BigButton } from '../../components/BigButton';
-import { Card } from '../../components/Card';
 import { RemoveEntryButton } from '../../components/RemoveEntryButton';
-import { fontFamily, radii, spacing } from '../../theme/tokens';
-import { createStyles, useTheme } from '../../theme/ThemeProvider';
+import { TextField } from '../../components/TextField';
+import { HistoryCardBottom, HistoryCardEmpty, HistoryCardRow, HistoryCardTop, TrackerButton } from '../../components/TrackerUI';
+import { fontFamily, spacing } from '../../theme/tokens';
+import { createStyles } from '../../theme/ThemeProvider';
 import { BottleType } from '../../types/records';
 import { formatClock } from '../../utils/time';
 import { useBottle } from './useBottle';
@@ -18,9 +19,9 @@ const TYPE_LABEL = {
   mixed: 'bottleTypes.mixed',
 } as const satisfies Record<BottleType, string>;
 
+/** Figma "Biberão" (#114). */
 export function BottleScreen() {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
   const styles = useStyles();
   const { todayEntries, todayTotalMl, save, remove } = useBottle();
   const [amount, setAmount] = useState('');
@@ -41,86 +42,74 @@ export function BottleScreen() {
           <View style={styles.header}>
             <ScreenHeader title={t('bottle.title')} />
 
-            <Card style={{ gap: spacing.md }}>
-              <View>
-                <Text style={type.caption}>{t('trackers.amountMl')}</Text>
-                <TextInput
-                  value={amount}
-                  onChangeText={setAmount}
-                  keyboardType="number-pad"
-                  placeholder="120"
-                  placeholderTextColor={colors.inkMuted}
-                  style={styles.input}
-                />
-              </View>
-
-              <View style={styles.typeRow}>
-                {(Object.keys(TYPE_LABEL) as BottleType[]).map((bottleType) => (
-                  <Pressable
-                    key={bottleType}
-                    onPress={() => setType(bottleType)}
-                    style={[
-                      styles.typeChip,
-                      { backgroundColor: type_ === bottleType ? colors.domain.bottle.bg : colors.surfaceSunken },
-                    ]}
-                  >
-                    <Text style={{ fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: type_ === bottleType ? colors.domain.bottle.ink : colors.inkSecondary }}>
-                      {t(TYPE_LABEL[bottleType])}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-
-              <BigButton
-                label={t('bottle.save')}
-                background={canSave ? colors.domain.bottle.bg : colors.surfaceSunken}
-                foreground={canSave ? colors.domain.bottle.ink : colors.inkMuted}
-                onPress={handleSave}
-                full
+            <View>
+              <Text style={styles.label}>{t('trackers.amountMl')}</Text>
+              <TextField
+                value={amount}
+                onChangeText={setAmount}
+                keyboardType="number-pad"
+                placeholder="120"
+                accessibilityLabel={t('trackers.amountMl')}
+                style={styles.amount}
               />
-            </Card>
+            </View>
 
-            <Text style={type.caption}>
-              {t('bottle.today', { count: todayEntries.length, ml: todayTotalMl })}
-            </Text>
+            <View style={styles.types} accessibilityRole="radiogroup">
+              {(Object.keys(TYPE_LABEL) as BottleType[]).map((bottleType) => (
+                <ChoiceButton
+                  key={bottleType}
+                  label={t(TYPE_LABEL[bottleType])}
+                  selected={type_ === bottleType}
+                  onPress={() => setType(bottleType)}
+                  style={styles.typeButton}
+                />
+              ))}
+            </View>
+
+            <TrackerButton label={t('bottle.save')} tone="start" disabled={!canSave} onPress={handleSave} />
+
+            <HistoryCardTop title={t('home.latestTitle')} summary={t('bottle.today', { count: todayEntries.length, ml: todayTotalMl })} />
           </View>
         }
         data={todayEntries}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Text style={type.caption}>{t('trackers.noneToday')}</Text>}
+        ListEmptyComponent={<HistoryCardEmpty text={t('trackers.noneToday')} />}
+        ListFooterComponent={<HistoryCardBottom />}
         renderItem={({ item }) => (
-          <Card style={styles.row}>
-            <View>
-              <Text style={type.body}>{formatClock(item.at)} · {t(TYPE_LABEL[item.type])}</Text>
-              <Text style={type.caption}>{item.amountMl}ml</Text>
+          <HistoryCardRow>
+            <View style={styles.row}>
+              <Text style={styles.rowTime}>{formatClock(item.at)}</Text>
+              <Text style={styles.rowType}>{t(TYPE_LABEL[item.type])}</Text>
+              <Text style={styles.rowTime}>{item.amountMl} ml</Text>
+              <RemoveEntryButton onRemove={() => remove(item.id)} />
             </View>
-            <RemoveEntryButton onRemove={() => remove(item.id)} />
-          </Card>
+          </HistoryCardRow>
         )}
       />
     </KeyboardAvoidingScreen>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
+// Figma frame: the ml field full width, the three types stacked 206pt wide.
+const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paper },
-  // The whole screen scrolls as one list, so a row being edited can move up above the keyboard.
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-  header: { gap: spacing.md },
-  input: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.md,
+  // The whole screen scrolls as one list. No gap: the history card is drawn across the rows.
+  list: { paddingHorizontal: 23, paddingBottom: spacing.xl },
+  header: { gap: spacing.lg },
+  label: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink, marginBottom: 4 },
+  amount: { fontFamily: fontFamily.bodyBold, fontSize: 18 },
+  types: { alignItems: 'center', gap: spacing.lg },
+  typeButton: { width: 206, flexGrow: 0 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     paddingVertical: spacing.sm,
-    marginTop: spacing.xs,
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 18,
-    color: colors.ink,
+    borderTopWidth: 1,
+    borderTopColor: colors.softCardOutline,
   },
-  typeRow: { flexDirection: 'row', gap: spacing.sm },
-  typeChip: { flex: 1, paddingVertical: 10, borderRadius: radii.pill, alignItems: 'center' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowTime: { fontFamily: fontFamily.bodyBold, fontSize: 15, color: colors.ink },
+  rowType: { flex: 1, fontFamily: fontFamily.bodyMedium, fontSize: 15, color: colors.ink },
 }));

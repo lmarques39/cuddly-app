@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingScreen } from '../../components/KeyboardAvoidingScreen';
+import { ListCard, ListRow } from '../../components/SettingsUI';
 import { PasswordField } from '../../components/PasswordField';
 import { auth } from '../../services/firebase';
 import { fontFamily, radii, spacing } from '../../theme/tokens';
@@ -22,7 +23,7 @@ export const PRIVACY_POLICY_URL = 'https://lmarques39.github.io/cuddly-app/priva
  */
 export function PrivacidadeScreen() {
   const { t } = useTranslation();
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -76,123 +77,145 @@ export function PrivacidadeScreen() {
     }
   };
 
+  const exportButton = (format: ExportFormat, label: string) => (
+    <Pressable
+      key={format}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: exporting != null, busy: exporting === format }}
+      disabled={exporting != null}
+      onPress={() => exportData(format)}
+      style={({ pressed }) => [styles.exportButton, pressed && { opacity: 0.85 }]}
+    >
+      {exporting === format ? <ActivityIndicator color={colors.ink} /> : <Text style={styles.exportLabel}>{label}</Text>}
+    </Pressable>
+  );
+
+  const deleteBody = otherMembers > 0 ? t('privacy.deleteBodyShared', { count: otherMembers }) : t('privacy.deleteBodyAlone');
+
   return (
-    <SafeAreaView style={styles.screen} edges={[]}>
-      <ScreenHeader title={t('privacy.title')} />
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScreenHeader title={t('privacy.title')} inset={23} />
 
-      <Text style={[type.body, { color: colors.inkSecondary }]}>
-        {t('privacy.intro')}
-      </Text>
-      <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} hitSlop={8}>
-        <Text style={styles.policyLink}>{t('privacy.readPolicy')}</Text>
-      </Pressable>
+        <View style={styles.notice}>
+          <Text style={styles.noticeTitle}>{t('privacy.noticeTitle')}</Text>
+          <Text style={styles.noticeBody}>{t('privacy.intro')}</Text>
+        </View>
 
-      <View style={styles.section}>
-        <Text style={[type.body, { fontFamily: fontFamily.bodyBold }]}>{t('privacy.exportTitle')}</Text>
-        <Text style={type.caption}>
-          {t('privacy.exportBody')}
-        </Text>
-        {(
-          [
-            { format: 'json', label: t('privacy.exportJson') },
-            { format: 'csv', label: t('privacy.exportCsv') },
-          ] as const
-        ).map(({ format, label }) => (
-          <Pressable
-            key={format}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            accessibilityState={{ disabled: exporting != null, busy: exporting === format }}
-            disabled={exporting != null}
-            onPress={() => exportData(format)}
-            style={styles.exportButton}
-          >
-            {exporting === format ? <ActivityIndicator color={colors.primaryInk} /> : <Text style={styles.exportLabel}>{label}</Text>}
-          </Pressable>
-        ))}
-        {exportError && <Text style={styles.error}>{exportError}</Text>}
-      </View>
+        <ListCard>
+          <ListRow title={t('privacy.exportTitle')} detail={t('privacy.exportBody')}>
+            <View style={styles.exportRow}>
+              {exportButton('json', t('privacy.exportJson'))}
+              {exportButton('csv', t('privacy.exportCsv'))}
+            </View>
+            {exportError && <Text style={styles.error}>{exportError}</Text>}
+          </ListRow>
+          <ListRow title={t('privacy.readPolicy')} accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} />
+          {/* The OS settings page for Cuddly — there's no such page on the web. */}
+          {Platform.OS !== 'web' && (
+            <ListRow title={t('privacy.permissions')} detail={t('privacy.permissionsDetail')} onPress={() => Linking.openSettings()} />
+          )}
+        </ListCard>
 
-      <View style={styles.dangerZone}>
-        <Text style={[type.body, { fontFamily: fontFamily.bodyBold }]}>{t('privacy.deleteTitle')}</Text>
-        <Text style={type.caption}>
-          {otherMembers > 0
-            ? t('privacy.deleteBodyShared', { count: otherMembers })
-            : t('privacy.deleteBodyAlone')}
-        </Text>
-
-        {confirmingDeletion ? (
-          <>
-            {needsPassword && (
-              <View>
-                <Text style={type.caption}>{t('privacy.typePassword')}</Text>
-                <PasswordField value={password} onChangeText={setPassword} placeholder={t('auth.password')} />
-              </View>
-            )}
+        <View style={styles.danger}>
+          {confirmingDeletion ? (
+            <>
+              <Text style={styles.dangerTitle}>{t('privacy.deleteAccountAndData')}</Text>
+              <Text style={styles.dangerBody}>{deleteBody}</Text>
+              {needsPassword && (
+                <View>
+                  <Text style={styles.dangerBody}>{t('privacy.typePassword')}</Text>
+                  <PasswordField value={password} onChangeText={setPassword} placeholder={t('auth.password')} />
+                </View>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: deleting, busy: deleting }}
+                disabled={deleting}
+                onPress={deleteAccount}
+                style={styles.deleteButton}
+              >
+                {deleting ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.deleteLabel}>{t('privacy.deletePermanently')}</Text>}
+              </Pressable>
+              {!deleting && (
+                <Pressable accessibilityRole="button" onPress={cancelDeletion} hitSlop={8} style={styles.cancel}>
+                  <Text style={styles.cancelLabel}>{t('common.cancel')}</Text>
+                </Pressable>
+              )}
+            </>
+          ) : (
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: deleting, busy: deleting }}
-              disabled={deleting}
-              onPress={deleteAccount}
-              style={styles.deleteButton}
+              accessibilityLabel={t('privacy.deleteAccountAndData')}
+              accessibilityHint={deleteBody}
+              onPress={() => setConfirmingDeletion(true)}
+              style={({ pressed }) => pressed && { opacity: 0.85 }}
             >
-              {deleting ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.deleteLabel}>{t('privacy.deletePermanently')}</Text>}
+              <Text style={styles.dangerTitle}>{t('privacy.deleteAccountAndData')}</Text>
+              <Text style={styles.dangerBody}>{deleteBody}</Text>
             </Pressable>
-            {!deleting && (
-              <Pressable accessibilityRole="button" onPress={cancelDeletion} hitSlop={8} style={styles.cancel}>
-                <Text style={styles.cancelLabel}>{t('common.cancel')}</Text>
-              </Pressable>
-            )}
-          </>
-        ) : (
-          <Pressable accessibilityRole="button" onPress={() => setConfirmingDeletion(true)} style={styles.deleteButton}>
-            <Text style={styles.deleteLabel}>{t('privacy.deleteAccountAndData')}</Text>
-          </Pressable>
-        )}
-        {deleteError && <Text style={styles.error}>{deleteError}</Text>}
-      </View>
-    </SafeAreaView>
+          )}
+          {deleteError && <Text style={styles.error}>{deleteError}</Text>}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingScreen>
   );
 }
 
-const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
-  section: {
-    gap: spacing.sm,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    padding: spacing.md,
+// Figma "Privacidade e dados" (#114): the purple-outlined promise, the
+// panel of rows, and the pink "Eliminar conta e dados" card.
+const useStyles = createStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  content: { paddingHorizontal: 23, paddingBottom: spacing.xl, gap: 30 },
+  notice: {
+    gap: 4,
+    paddingVertical: spacing.md,
+    paddingHorizontal: 18,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+    boxShadow: colors.cardInnerShadow,
   },
+  noticeTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.primary },
+  noticeBody: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink },
+  exportRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   exportButton: {
-    minHeight: 52,
-    borderRadius: radii.lg,
-    backgroundColor: colors.primary,
+    flexGrow: 1,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.button,
+    borderWidth: 1,
+    borderColor: colors.choiceOutline,
+    backgroundColor: colors.surface,
+    boxShadow: colors.buttonShadow,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.xs,
   },
-  policyLink: { fontFamily: fontFamily.bodyBold, fontSize: 13.5, color: colors.primary, textDecorationLine: 'underline' },
-  exportLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.primaryInk },
+  exportLabel: { fontFamily: fontFamily.bodyExtraBold, fontSize: 14, color: colors.ink },
   error: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
-  dangerZone: {
-    marginTop: spacing.md,
+  danger: {
     gap: spacing.sm,
-    borderWidth: 1.5,
-    borderColor: colors.coral,
-    borderRadius: radii.lg,
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: 18,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: colors.dangerOutline,
+    backgroundColor: colors.dangerBg,
   },
+  dangerTitle: { fontFamily: fontFamily.bodyExtraBold, fontSize: 15, color: colors.ink },
+  dangerBody: { fontFamily: fontFamily.bodyMedium, fontSize: 14, color: colors.ink },
   deleteButton: {
-    minHeight: 52,
-    borderRadius: radii.lg,
-    backgroundColor: colors.coral,
+    minHeight: 47,
+    borderRadius: radii.button,
+    backgroundColor: colors.errorInk,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.xs,
   },
   cancel: { alignSelf: 'center' },
-  cancelLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.inkSecondary },
-  // dark ink on coral: 6.5:1 (white was 2.7:1, WCAG 1.4.3)
-  deleteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.creamInk },
+  cancelLabel: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink },
+  // white on errorInk (#9A3624): 7.9:1
+  deleteLabel: { fontFamily: fontFamily.bodyExtraBold, fontSize: 16, color: colors.paper },
 }));

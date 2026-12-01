@@ -75,7 +75,22 @@ export const lightColors = {
   // banner, and coral text 2.1:1 on its pale ground — darker versions here.
   backArrow: '#C2455E',
   errorInk: '#9A3624',
+  // Figma tracker frames (#114): the pale-blue status panel (#DAE6F2 at 60%),
+  // the pink "start" (#FAE1FA at 60%), the red "Terminar" (#FCB3AD at 60%)
+  // and the 5-1-1 alert (#F9DEDC). The pastel buttons keep dark ink in
+  // both themes, like the domain colours.
+  statusBg: '#E9F0F7',
+  statusShadow: '0px 1px 2px 0px rgba(0,0,0,0.18), 0px 2px 6px 2px rgba(0,0,0,0.09)',
+  startBg: '#FCEDFC',
+  stopBg: '#FDD1CE',
+  alertBg: '#F9DEDC',
   softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.08)',
+  // Figma Histórico / Privacidade (#114): the picked half of "Linha do tempo |
+  // Tendências" (#958CA5-ish, ink 5.8:1), the pink "Eliminar conta" card
+  // and its darker outline.
+  segmentBg: '#9790A8',
+  dangerBg: '#FCC9D6',
+  dangerOutline: '#C2455E',
 
   domain: domainColors,
 };
@@ -124,7 +139,15 @@ export const darkColors: Palette = {
   softCardOutline: '#3A3530',
   backArrow: '#E8899A',
   errorInk: '#EE9A87',
+  statusBg: '#26303A',
+  statusShadow: '0px 1px 2px 0px rgba(0,0,0,0.4), 0px 2px 6px 2px rgba(0,0,0,0.25)',
+  startBg: '#FCEDFC',
+  stopBg: '#FDD1CE',
+  alertBg: '#4A2A23',
   softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.3)',
+  segmentBg: '#5A5168',
+  dangerBg: '#4A2A33',
+  dangerOutline: '#E8899A',
 
   domain: domainColors,
 };

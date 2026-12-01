@@ -277,6 +277,8 @@ export const en: Translations = {
       pickHint: "Pick up to {{count}} to compare on one chart.",
     },
     totals7: "Totals for the last 7 days",
+    disclaimer: "An informative summary — not a substitute for medical advice.",
+    perDayAvg: "Average {{value}} per day",
   },
   trackers: {
     currentDuration: "Current duration",
@@ -402,10 +404,8 @@ export const en: Translations = {
   },
   babyProfile: {
     title: "Baby profile",
-    name: "Baby's name/nickname",
-    dueDate: "Due date",
-    birthDate: "Date of birth (if born)",
-    mode: "Current mode: {{mode}} — filling in the date of birth changes the app mode.",
+    saveChanges: "Save changes",
+    needBirthDate: "Pick the date of birth to save.",
     modes: {
       gravida: "Pregnancy",
       posparto: "Postpartum",
@@ -467,6 +467,8 @@ export const en: Translations = {
     add: "+ Book a new appointment",
     noneOnDay: "No appointments on this day.",
     none: "No appointments booked yet.",
+    upcoming: "Upcoming appointments:",
+    past: "Past appointments:",
     types: {
       obstetricia: "Obstetrics / prenatal",
       ecografia: "Ultrasound scan",
@@ -482,6 +484,9 @@ export const en: Translations = {
     title: "Privacy and data",
     intro: "The app's data (entries, baby profile, caregivers) is stored only for your family, in your account.",
     readPolicy: "Read the privacy policy",
+    noticeTitle: "We never share your data with advertising networks.",
+    permissions: "App permissions",
+    permissionsDetail: "Notifications and more, in your phone's settings",
     exportTitle: "Export my data",
     exportBody: "Download a copy of all entries, the baby profile and the family's caregivers as a JSON file — or just the entries as a table (CSV) to open in Excel or Google Sheets.",
     exportJson: "Export data (JSON)",
