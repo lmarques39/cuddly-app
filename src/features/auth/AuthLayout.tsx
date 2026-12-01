@@ -85,12 +85,13 @@ export function AuthLayout({ logo = 'small', bottomArt = false, onBack, footer, 
   const { width } = useWindowDimensions();
   const s = width / FRAME_WIDTH;
   const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const large = logo === 'large';
   const logoTop = Math.max(topInset + spacing.sm, (large ? 118 : 109) * s);
 
   return (
     <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
-      <ScrollView contentContainerStyle={[styles.scroll, !bottomArt && styles.scrollPadded]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scroll, !bottomArt && [styles.scrollPadded, { paddingBottom: spacing.lg + bottomInset }]]} keyboardShouldPersistTaps="handled">
         <HeaderArt />
         <View style={[styles.logoWrap, { paddingTop: logoTop }]}>
           {large ? <PulsingLogo width={170} height={156} /> : <Image source={LOGO} style={{ width: 121, height: 111 }} accessibilityLabel="Cuddly" resizeMode="contain" />}
