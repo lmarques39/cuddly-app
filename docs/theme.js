@@ -4,6 +4,7 @@
 (function () {
   var KEY = 'cuddly-theme';
   var root = document.documentElement;
+  root.classList.add('js'); // lets pages hide-before-reveal only when scripting works
 
   try {
     var saved = localStorage.getItem(KEY);
