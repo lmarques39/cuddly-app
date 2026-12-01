@@ -15,7 +15,7 @@ body { line-height: 1.6; }
 .steps li { padding-left: 4px; }
 
 .legal table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 15px; }
-.legal th { text-align: left; font-family: var(--font-display); font-weight: 600; color: var(--ink); padding: 10px 12px; border-bottom: 2px solid var(--border); }
+.legal th { text-align: left; font-family: var(--font-display); font-weight: 800; color: var(--ink); padding: 10px 12px; border-bottom: 2px solid var(--border); }
 .legal td { vertical-align: top; padding: 12px; border-bottom: 1px solid var(--border); }
 .legal td:first-child { width: 55%; }
 @media (max-width: 560px) {
