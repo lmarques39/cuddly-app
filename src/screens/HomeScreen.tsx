@@ -259,7 +259,7 @@ function PostpartumHome({
       </View>
 
       <View style={styles.quickLog}>
-        <QuickLogTiles mode="posparto" suggestedSide={suggestedSide} />
+        <QuickLogTiles mode="posparto" suggestedSide={suggestedSide} compact />
       </View>
 
       <Pressable accessibilityRole="button" onPress={onOpenAppointments} style={({ pressed }) => [styles.appointmentWrap, pressed && styles.pressed]}>

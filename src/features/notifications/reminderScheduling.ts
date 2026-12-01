@@ -8,7 +8,7 @@ import { Appointment, NotificationPreferences } from '../../types/records';
 export const BREASTFEEDING_REMINDER_ID = 'breastfeeding-reminder';
 
 /**
- * "Já passaram 3 h desde a última mamada" — a one-shot countdown from when
+ * "Já passaram 3 h desde a última amamentação" — a one-shot countdown from when
  * the last feed *started* (#123: that's how feeds are spaced, and the time
  * everything else in the app shows). Fires at least a minute from now, so a
  * feed logged late still gets its reminder instead of an instant one.
