@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Cuddly — calm pregnancy and newborn tracking</title>
+<title>Cuddly — a calm pregnancy and postpartum tracker</title>
 <meta name="description" content="Cuddly is an open-source React Native app to log contractions, breastfeeding, bottles, diapers, sleep, pumping, starting solids and appointments — shared with everyone who cares for the baby and built to be used one-handed in the middle of the night." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,225 +13,211 @@
 <link rel="alternate" hreflang="pt" href="https://lmarques39.github.io/cuddly-app/" />
 <link rel="alternate" hreflang="en" href="https://lmarques39.github.io/cuddly-app/en/" />
 <script src="../theme.js"></script>
+<script src="../home.js" defer></script>
 </head>
 <body class="home">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site">
-  <div class="wrap">
-    <a class="wordmark" href="index.html">Cuddly<span>.</span></a>
-    <nav class="site" aria-label="Main">
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#download">Download</a>
-        <a href="feedback.html">Send feedback</a>
-        <a href="https://github.com/lmarques39/cuddly-app">GitHub</a>
-      </div>
-      <span class="site-controls">
-        <span class="lang-switch"><a href="../" hreflang="pt" lang="pt">PT</a><span aria-current="true">EN</span></span>
-        <button class="theme-toggle" type="button" aria-label="Change theme">☾</button>
-      </span>
+<header class="gnav">
+  <div class="gnav-in">
+    <a class="g-logo" href="index.html" aria-label="Cuddly, home"><img src="../assets/logo/cuddly-logo.png" alt="" width="186" height="172" /></a>
+    <nav class="g-links" aria-label="Main">
+      <a href="feedback.html">Send feedback</a>
+      <a href="https://github.com/lmarques39/cuddly-app">GitHub</a>
     </nav>
+    <span class="site-controls">
+      <span class="lang-switch"><a href="../" hreflang="pt" lang="pt">PT</a><span aria-current="true">EN</span></span>
+      <button class="theme-toggle" type="button" aria-label="Change theme">☾</button>
+    </span>
   </div>
 </header>
 
+<div class="lnav">
+  <div class="lnav-in">
+    <a class="lnav-name" href="#top">Cuddly</a>
+    <nav class="lnav-nav" aria-label="Sections">
+      <details class="lnav-menu">
+        <summary>Menu</summary>
+        <div class="lnav-links">
+          <a href="#features">Features</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#open-source">Open source</a>
+        </div>
+      </details>
+      <a class="pill pill-sm" href="#download">Download</a>
+    </nav>
+  </div>
+</div>
+
 <main id="main">
-<section class="hero">
-  <img class="doodle" src="../assets/topo_ecra.png" alt="" aria-hidden="true" width="1293" height="526" />
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <h1>A calm app for pregnancy and the first months.</h1>
-      <p class="lede">Cuddly helps you log contractions, breastfeeding, bottles, diapers, sleep and doctor's appointments — shared with everyone who cares for the baby with you, and built to be used one-handed in the middle of the night. Open source, made as an academic project.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#download">Download for Android</a>
-        <a class="btn btn-secondary" href="https://github.com/lmarques39/cuddly-app">View on GitHub</a>
-      </div>
-      <p class="status-pill">Version 2.0.3 · Beta 2.0.4 available — <a href="#download">See downloads</a></p>
+<section class="hero" id="top">
+  <div class="hero-text">
+    <a class="ver-pill" href="#download">Version 2.0.3 · Beta 2.0.4 available</a>
+    <p class="eyebrow-p">Cuddly</p>
+    <h1>A calm app for pregnancy and the first months.</h1>
+    <p class="sub">Cuddly helps you log contractions, breastfeeding, bottles, diapers, sleep and doctor's appointments — shared with everyone who cares for the baby with you, and built to be used one-handed in the middle of the night.</p>
+    <div class="cta-row">
+      <a class="pill" href="#download">Download for Android</a>
+      <a class="tlink" href="#features">See how it works<span aria-hidden="true"> ›</span></a>
     </div>
-    <div class="phone hero-phone"><img src="../assets/screens/inicio.jpg" alt="Cuddly's Home screen with the quick-log buttons." width="402" height="874" fetchpriority="high" /></div>
   </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <p class="eyebrow" style="--dom:var(--d-amamentacao)">Why Cuddly</p>
-    <h2>Only what matters.</h2>
-    <p class="section-lede">Most pregnancy and baby apps try to do everything at once — stats, social feeds, sponsored content. Cuddly keeps only what matters.</p>
-    <div class="why-grid">
-      <div class="card reveal" style="--dom:var(--d-amamentacao)"><h3>A log, not a feed</h3><p>No endless scrolling, no needless notifications. Open, log, close.</p></div>
-      <div class="card reveal" style="--dom:var(--d-biberao)"><h3>Designed for 3 a.m.</h3><p>Big buttons, few taps, everything usable with one hand while half asleep.</p></div>
-      <div class="card reveal" style="--dom:var(--d-fraldas)"><h3>Adapts to the stage</h3><p>Pregnancy mode before the birth, postpartum mode after — the app changes with you, not the other way round.</p></div>
-      <div class="card reveal" style="--dom:var(--d-alimentos)"><h3>Your data is yours</h3><p>No selling data to third parties, no ads. See the privacy section below.</p></div>
+  <div class="hero-stage">
+    <img class="doodle" src="../assets/topo_ecra.png" alt="" aria-hidden="true" width="1293" height="526" />
+    <div class="hero-phones">
+      <div class="phone hp hp-l" style="--pw:var(--hw-s)" data-rise="2"><img src="../assets/screens/amamentacao.jpg" alt="Breastfeeding screen with the timer." width="402" height="874"  /></div>
+      <div class="phone hp hp-c" style="--pw:var(--hw-c)" data-rise="1"><img src="../assets/screens/inicio.jpg" alt="Cuddly's Home screen with the quick-log buttons." width="402" height="874" fetchpriority="high" /></div>
+      <div class="phone hp hp-r" style="--pw:var(--hw-s)" data-rise="2"><img src="../assets/screens/historico.jpg" alt="History screen." width="402" height="874"  /></div>
     </div>
   </div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <p class="eyebrow" style="--dom:var(--d-sono)">Features</p>
-    <h2>What you can log.</h2>
-    <p class="section-lede">Everything you need in the first months — and every entry shows up straight away on the phone of whoever cares for the baby with you.</p>
-    <article class="feature-row reveal">
-      <div class="feature-text">
-        <p class="eyebrow" style="--dom:var(--d-biberao)">Quick logging</p>
-        <h3>Open, tap, done.</h3>
-        <p>The Home screen has shortcuts for everyday entries: one tap and the breastfeeding, sleep or pumping timer starts — made for one hand in the middle of the night.</p>
-      </div>
-      <div class="phone"><img src="../assets/screens/inicio.jpg" alt="Home screen with the quick-log buttons." width="402" height="874" loading="lazy" /></div>
-    </article>
-    <article class="feature-row flip reveal">
-      <div class="feature-text">
-        <p class="eyebrow" style="--dom:var(--d-amamentacao)">Breastfeeding</p>
-        <h3>A timer for each side.</h3>
-        <p>A timer per side and a suggestion for which one comes next. Bottle (amount and type of milk) and Diapers (quick log, time since the last one) follow the same idea: few taps.</p>
-      </div>
-      <div class="phone"><img src="../assets/screens/amamentacao.jpg" alt="Breastfeeding screen with the timer." width="402" height="874" loading="lazy" /></div>
-    </article>
-    <article class="feature-row reveal">
-      <div class="feature-text">
-        <p class="eyebrow" style="--dom:var(--d-sono)">Sleep</p>
-        <h3>Keeps going with the app closed.</h3>
-        <p>The sleep timer doesn't stop when you close the app. Start when they fall asleep, stop when they wake.</p>
-      </div>
-      <div class="phone"><img src="../assets/screens/sono.jpg" alt="Sleep screen with the timer." width="402" height="874" loading="lazy" /></div>
-    </article>
-    <article class="feature-row flip reveal">
-      <div class="feature-text">
-        <p class="eyebrow" style="--dom:var(--d-extracao)">Caregivers</p>
-        <h3>Whoever cares sees everything.</h3>
-        <p>Invite whoever cares for the baby with you and share the log — every entry shows up straight away on everyone's phone.</p>
-      </div>
-      <div class="phone"><img src="../assets/screens/cuidadores.jpg" alt="Caregivers screen with the invitations." width="402" height="874" loading="lazy" /></div>
-    </article>
-    <h3 class="all-h">All in one place</h3>
-    <ul class="dom-grid">
-      <li class="dom-card" style="--dom:var(--d-contracoes)"><h4>Contractions</h4><p>Timer with 5-1-1 pattern detection.</p></li>
-      <li class="dom-card" style="--dom:var(--d-amamentacao)"><h4>Breastfeeding</h4><p>Timer per side, suggests the next one.</p></li>
-      <li class="dom-card" style="--dom:var(--d-biberao)"><h4>Bottle</h4><p>Amount and type of milk.</p></li>
-      <li class="dom-card" style="--dom:var(--d-fraldas)"><h4>Diapers</h4><p>Quick log, time since the last one.</p></li>
-      <li class="dom-card" style="--dom:var(--d-sono)"><h4>Sleep</h4><p>A timer that keeps going with the app closed.</p></li>
-      <li class="dom-card" style="--dom:var(--d-extracao)"><h4>Pumping</h4><p>Duration and amount in ml.</p></li>
-      <li class="dom-card" style="--dom:var(--d-alimentos)"><h4>Starting solids</h4><p>Every new food, with reactions highlighted.</p></li>
-      <li class="dom-card" style="--dom:var(--d-fraldas)"><h4>Appointments</h4><p>Calendar with reminders.</p></li>
-      <li class="dom-card" style="--dom:var(--d-extracao)"><h4>Caregivers</h4><p>Invite whoever cares for the baby with you and share the log.</p></li>
-      <li class="dom-card" style="--dom:var(--d-contracoes)"><h4>Your data</h4><p>Export as JSON or CSV, delete whenever you want.</p></li>
+<section class="statement" aria-labelledby="st-h">
+  <div class="w1200">
+    <p class="eyebrow-p on-dark">Why Cuddly</p>
+    <h2 id="st-h" class="reveal">Designed for 3 a.m.</h2>
+    <p class="st-p reveal">Big buttons, few taps, everything usable with one hand while half asleep. Most pregnancy and baby apps try to do everything at once — stats, social feeds, sponsored content. Cuddly keeps only what matters.</p>
+    <div class="st-notes">
+      <div class="reveal"><h3>A log, not a feed</h3><p>No endless scrolling, no needless notifications. Open, log, close.</p></div>
+      <div class="reveal"><h3>Adapts to the stage</h3><p>Pregnancy mode before the birth, postpartum mode after — the app changes with you, not the other way round.</p></div>
+    </div>
+    <ul class="nums" aria-label="Cuddly in numbers">
+      <li class="reveal"><span class="num">8</span><span class="lab">types of log</span></li>
+      <li class="reveal"><span class="num">0</span><span class="lab">ads</span></li>
+      <li class="reveal"><span class="num">0</span><span class="lab">trackers</span></li>
+      <li class="reveal"><span class="num">100%</span><span class="lab">open source (MIT licence)</span></li>
     </ul>
   </div>
 </section>
 
-<section class="band" id="gallery">
-  <div class="wrap">
-    <p class="eyebrow" style="--dom:var(--d-extracao)">Gallery</p>
-    <h2>Meet the screens.</h2>
-    <p class="section-lede">Screenshots of the app. All data shown is made up. The app itself is in Portuguese for now — English is on the way.</p>
-  </div>
-  <div class="gallery" role="region" aria-label="Meet the screens." tabindex="0">
-    <figure><div class="phone"><img src="../assets/screens/inicio.jpg" alt="Home screen." width="402" height="874" loading="lazy" /></div><figcaption>Home</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/registar.jpg" alt="Log screen." width="402" height="874" loading="lazy" /></div><figcaption>Log</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/historico.jpg" alt="History screen." width="402" height="874" loading="lazy" /></div><figcaption>History</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/tendencias.jpg" alt="Trends screen." width="402" height="874" loading="lazy" /></div><figcaption>Trends</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/perfil.jpg" alt="Profile screen." width="402" height="874" loading="lazy" /></div><figcaption>Profile</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/amamentacao.jpg" alt="Breastfeeding screen." width="402" height="874" loading="lazy" /></div><figcaption>Breastfeeding</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/biberao.jpg" alt="Bottle screen." width="402" height="874" loading="lazy" /></div><figcaption>Bottle</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/fraldas.jpg" alt="Diapers screen." width="402" height="874" loading="lazy" /></div><figcaption>Diapers</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/sono.jpg" alt="Sleep screen." width="402" height="874" loading="lazy" /></div><figcaption>Sleep</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/extracao.jpg" alt="Pumping screen." width="402" height="874" loading="lazy" /></div><figcaption>Pumping</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/consultas.jpg" alt="Appointments screen." width="402" height="874" loading="lazy" /></div><figcaption>Appointments</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/cuidadores.jpg" alt="Caregivers screen." width="402" height="874" loading="lazy" /></div><figcaption>Caregivers</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/notificacoes.jpg" alt="Notifications screen." width="402" height="874" loading="lazy" /></div><figcaption>Notifications</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/perfil-bebe.jpg" alt="Baby profile screen." width="402" height="874" loading="lazy" /></div><figcaption>Baby profile</figcaption></figure>
-    <figure><div class="phone"><img src="../assets/screens/privacidade.jpg" alt="Privacy screen." width="402" height="874" loading="lazy" /></div><figcaption>Privacy</figcaption></figure>
-  </div>
-  <p class="gallery-hint">Swipe to see more →</p>
-</section>
-
-<section id="privacy">
-  <div class="wrap narrow">
-    <p class="eyebrow" style="--dom:var(--d-alimentos)">Privacy & safety</p>
-    <h2>Your data, handled with care.</h2>
-    <ul class="safety-list">
-      <li class="reveal"><strong>Minimal data.</strong> We only store what each entry needs — no unnecessary identifiers.</li>
-      <li class="reveal"><strong>Not medical advice.</strong> Cuddly is an informational logging tool; it doesn't diagnose or make clinical recommendations.</li>
-      <li class="reveal"><strong>Synthetic data in demos.</strong> Every public screenshot or demo uses made-up data, never a real family's.</li>
-      <li class="reveal"><strong>Only your family sees your entries.</strong> No selling data, no ads, no tracking tools. Export or delete everything from inside the app.</li>
-    </ul>
-    <p class="safety-more"><a href="privacy.html">Read the full privacy policy</a> · <a href="delete-account.html">Delete your account</a></p>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap narrow center">
-    <p class="eyebrow" style="--dom:var(--d-fraldas)">Open source</p>
-    <h2>An open-source academic project.</h2>
-    <p class="section-lede">Cuddly is the final project for UC00507 (Designing dynamic web pages) at IEFP, Portugal — built by Luís, Sara, Eliseu and Beatriz.</p>
-    <ul class="oss-row">
-      <li class="badge">React Native + TypeScript</li>
-      <li class="badge">Android &amp; Web</li>
-      <li class="badge">MIT licence</li>
-      <li class="badge">Contributions welcome</li>
+<section class="sec" id="features">
+  <div class="w1200">
+    <header class="sec-head center reveal">
+      <p class="eyebrow-p">Features</p>
+      <h2>What you can log.</h2>
+      <p class="sec-lede">Everything you need in the first months — and every entry shows up straight away on the phone of whoever cares for the baby with you.</p>
+    </header>
+    <ul class="bento">
+      <li class="tile tile-xl t-quick reveal" style="--dom:var(--d-biberao)">
+        <div class="tile-copy"><p class="tile-eye"><i></i>Quick logging</p><h3>Open, tap, done.</h3><p>The Home screen has shortcuts for everyday entries: one tap and the breastfeeding, sleep or pumping timer starts — made for one hand in the middle of the night.</p></div>
+        <div class="tile-media"><div class="phone " style="--pw:var(--tw)"><img src="../assets/screens/inicio.jpg" alt="Home screen with the quick-log buttons." width="402" height="874" loading="lazy" /></div></div>
+      </li>
+      <li class="tile tile-lg t-breast reveal" style="--dom:var(--d-amamentacao)">
+        <div class="tile-copy"><p class="tile-eye"><i></i>Breastfeeding</p><h3>A timer for each side.</h3><p>A timer per side and a suggestion for which one comes next. Bottle (amount and type of milk) and Diapers (quick log, time since the last one) follow the same idea: few taps.</p></div>
+        <div class="tile-media"><div class="phone " style="--pw:var(--tw)"><img src="../assets/screens/amamentacao.jpg" alt="Breastfeeding screen with the timer." width="402" height="874" loading="lazy" /></div></div>
+      </li>
+      <li class="tile tile-lg t-care reveal" style="--dom:var(--d-extracao)">
+        <div class="tile-copy"><p class="tile-eye"><i></i>Caregivers</p><h3>Whoever cares sees everything.</h3><p>Invite whoever cares for the baby with you and share the log — every entry shows up straight away on everyone's phone.</p></div>
+        <div class="tile-media"><div class="phone " style="--pw:var(--tw)"><img src="../assets/screens/cuidadores.jpg" alt="Caregivers screen with the invitations." width="402" height="874" loading="lazy" /></div></div>
+      </li>
+      <li class="tile tile-xl t-hist reveal" style="--dom:var(--d-sono)">
+        <div class="tile-copy"><p class="tile-eye"><i></i>History and trends</p><h3>Everything you logged, at a glance.</h3><p>Browse the history of your entries and the day-to-day trends.</p></div>
+        <div class="tile-media duo"><div class="phone " style="--pw:var(--tw)"><img src="../assets/screens/historico.jpg" alt="History screen." width="402" height="874" loading="lazy" /></div><div class="phone duo-2" style="--pw:var(--tw)"><img src="../assets/screens/tendencias.jpg" alt="Trends screen." width="402" height="874" loading="lazy" /></div></div>
+      </li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-contracoes)"><h3>Contractions</h3><p>Timer with 5-1-1 pattern detection.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-biberao)"><h3>Bottle</h3><p>Amount and type of milk.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-fraldas)"><h3>Diapers</h3><p>Quick log, time since the last one.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-sono)"><h3>Sleep</h3><p>The timer doesn't stop when you close the app. Start when they fall asleep, stop when they wake.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-extracao)"><h3>Pumping</h3><p>Duration and amount in ml.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-alimentos)"><h3>Starting solids</h3><p>Every new food, with reactions highlighted.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-fraldas)"><h3>Appointments</h3><p>Calendar with reminders.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-contracoes)"><h3>Notifications</h3><p>Only the reminders you need, no needless notifications.</p></li>
+      <li class="tile tile-s reveal" style="--dom:var(--d-extracao)"><h3>Your data</h3><p>Export as JSON or CSV, delete whenever you want.</p></li>
     </ul>
   </div>
 </section>
 
-<section id="download">
-  <div class="wrap narrow center">
-    <p class="eyebrow" style="--dom:var(--d-contracoes)">Download</p>
-    <h2>Get Cuddly for Android.</h2>
-    <p class="section-lede">As an APK. It isn't on the Play Store, so your phone will ask for permission to install it.</p>
-    <div class="dl-grid">
-      <div class="dl-card dl-stable">
-        <p class="dl-label">Stable version</p>
+<section class="sec alt gal-sec" id="gallery">
+  <div class="w980">
+    <header class="sec-head reveal">
+      <h2>Meet the screens.</h2>
+      <p class="sec-lede left">Screenshots of the app. All data shown is made up. The app itself is in Portuguese for now — English is on the way.</p>
+    </header>
+  </div>
+  <div class="rail" role="region" aria-label="Meet the screens." tabindex="0">
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/inicio.jpg" alt="Home screen." width="402" height="874" loading="lazy" /></div><figcaption>Home</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/registar.jpg" alt="Log screen." width="402" height="874" loading="lazy" /></div><figcaption>Log</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/historico.jpg" alt="History screen." width="402" height="874" loading="lazy" /></div><figcaption>History</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/tendencias.jpg" alt="Trends screen." width="402" height="874" loading="lazy" /></div><figcaption>Trends</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/perfil.jpg" alt="Profile screen." width="402" height="874" loading="lazy" /></div><figcaption>Profile</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/amamentacao.jpg" alt="Breastfeeding screen." width="402" height="874" loading="lazy" /></div><figcaption>Breastfeeding</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/biberao.jpg" alt="Bottle screen." width="402" height="874" loading="lazy" /></div><figcaption>Bottle</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/fraldas.jpg" alt="Diapers screen." width="402" height="874" loading="lazy" /></div><figcaption>Diapers</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/sono.jpg" alt="Sleep screen." width="402" height="874" loading="lazy" /></div><figcaption>Sleep</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/extracao.jpg" alt="Pumping screen." width="402" height="874" loading="lazy" /></div><figcaption>Pumping</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/consultas.jpg" alt="Appointments screen." width="402" height="874" loading="lazy" /></div><figcaption>Appointments</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/cuidadores.jpg" alt="Caregivers screen." width="402" height="874" loading="lazy" /></div><figcaption>Caregivers</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/notificacoes.jpg" alt="Notifications screen." width="402" height="874" loading="lazy" /></div><figcaption>Notifications</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/perfil-bebe.jpg" alt="Baby profile screen." width="402" height="874" loading="lazy" /></div><figcaption>Baby profile</figcaption></figure>
+      <figure><div class="phone" style="--pw:var(--gw)"><img src="../assets/screens/privacidade.jpg" alt="Privacy screen." width="402" height="874" loading="lazy" /></div><figcaption>Privacy</figcaption></figure>
+  </div>
+  <div class="w980 paddles">
+    <button class="paddle" type="button" data-dir="-1" aria-label="Previous screens"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="paddle" type="button" data-dir="1" aria-label="Next screens"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<section class="sec" id="privacy">
+  <div class="w980">
+    <header class="sec-head center reveal">
+      <svg class="lock" viewBox="0 0 64 64" width="104" height="104" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M32 6 10 14v16c0 14 9.5 24 22 28 12.5-4 22-14 22-28V14L32 6Z"/><rect x="22" y="28" width="20" height="15" rx="4"/><path d="M26 28v-5a6 6 0 0 1 12 0v5"/><circle cx="32" cy="35.5" r="1.8" fill="currentColor" stroke="none"/></svg>
+      <p class="eyebrow-p">Privacy &amp; safety</p>
+      <h2>Your data, handled with care.</h2>
+    </header>
+    <ul class="pts">
+      <li class="reveal"><svg class="pt-ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z"/><path d="M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/></svg><h3>Minimal data.</h3><p>We only store what each entry needs — no unnecessary identifiers.</p></li>
+      <li class="reveal"><svg class="pt-ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><h3>Not medical advice.</h3><p>Cuddly is an informational logging tool; it doesn't diagnose or make clinical recommendations.</p></li>
+      <li class="reveal"><svg class="pt-ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg><h3>Synthetic data in demos.</h3><p>Every public screenshot or demo uses made-up data, never a real family's.</p></li>
+      <li class="reveal"><svg class="pt-ico" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.4 4 5.3"/></svg><h3>Only your family sees your entries.</h3><p>No selling data, no ads, no tracking tools. Export or delete everything from inside the app.</p></li>
+    </ul>
+    <p class="more-links"><a class="tlink" href="privacy.html">Read the full privacy policy<span aria-hidden="true"> ›</span></a><a class="tlink" href="delete-account.html">Delete your account<span aria-hidden="true"> ›</span></a></p>
+  </div>
+</section>
+
+<section class="sec alt oss" id="open-source">
+  <div class="w980 center reveal">
+    <p class="eyebrow-p">Open source</p>
+    <h2 class="h-md">An open-source academic project.</h2>
+    <p class="sec-lede">Cuddly is the final project for UC00507 (Designing dynamic web pages) at IEFP, Portugal — built by Luís, Sara, Eliseu and Beatriz.</p>
+    <ul class="chips"><li class="chip">React Native + TypeScript</li><li class="chip">Android &amp; Web</li><li class="chip">MIT licence</li><li class="chip">Contributions welcome</li></ul>
+  </div>
+</section>
+
+<section class="sec" id="download">
+  <div class="w980">
+    <header class="sec-head center reveal">
+      <p class="eyebrow-p">Download</p>
+      <h2>Get Cuddly for Android.</h2>
+      <p class="sec-lede">As an APK. It isn't on the Play Store, so your phone will ask for permission to install it.</p>
+    </header>
+    <div class="compare">
+      <div class="model model-stable reveal">
+        <p class="m-lab">Stable version <span class="badge badge-rec">Recommended</span></p>
         <h3>Cuddly 2.0.3</h3>
-        <p>The current production release. Recommended.</p>
-        <p class="file"><code>cuddly-2.0.3.apk</code></p>
-        <a class="btn btn-primary" href="https://github.com/lmarques39/cuddly-app/releases/latest">Download the APK</a>
+        <ul class="specs"><li>The current production release.</li><li>APK file: <code>cuddly-2.0.3.apk</code></li><li>Installed outside the Play Store.</li></ul>
+        <a class="pill" href="https://github.com/lmarques39/cuddly-app/releases/latest">Download the APK</a>
       </div>
-      <div class="dl-card dl-beta">
-        <p class="dl-label"><span class="beta-pill">Beta</span></p>
+      <div class="model model-beta reveal">
+        <p class="m-lab">Test version <span class="badge badge-beta">Beta</span></p>
         <h3>Cuddly 2.0.4 beta</h3>
-        <p>A test version with the new design.</p>
-        <p class="file"><code>cuddly-2.0.4-beta.apk</code></p>
-        <a class="btn btn-secondary" href="https://github.com/lmarques39/cuddly-app/releases/tag/v2.0.4-beta">Download the beta</a>
+        <ul class="specs"><li>A test version with the new design.</li><li>APK file: <code>cuddly-2.0.4-beta.apk</code></li><li>Same account and data as the stable version.</li></ul>
+        <a class="pill pill-out" href="https://github.com/lmarques39/cuddly-app/releases/tag/v2.0.4-beta">Download the beta</a>
       </div>
     </div>
-    <div class="beta-info">
-      <div class="info-card">
-        <h3>What's new in 2.0.4</h3>
-        <ul>
-          <li>New design, from the team's Figma.</li>
-          <li>Clearer wording in the Portuguese breastfeeding summary.</li>
-          <li>The tab bar is no longer hidden behind the Android navigation bar.</li>
-          <li>The breastfeeding timer no longer stops right after Start.</li>
-          <li>Tidier "Latest entries" card.</li>
-          <li>Dependency security updates.</li>
-        </ul>
-      </div>
-      <div class="info-card">
-        <h3>Before you install the beta</h3>
-        <ul>
-          <li>It's a test version and may have bugs.</li>
-          <li>It uses the same account and data as the stable version (your entries are in the cloud).</li>
-          <li>It installs over the stable version (it is the same app). Going back to 2.0.3 means uninstalling first — your cloud data stays, just sign in again.</li>
-        </ul>
-        <p><a href="feedback.html">Tell us on the feedback page</a>.</p>
-      </div>
+    <div class="info-grid">
+      <div class="info reveal"><h3>What's new in 2.0.4</h3><ul><li>New design, from the team's Figma.</li><li>Clearer wording in the Portuguese breastfeeding summary.</li><li>The tab bar is no longer hidden behind the Android navigation bar.</li><li>The breastfeeding timer no longer stops right after Start.</li><li>Tidier "Latest entries" card.</li><li>Dependency security updates.</li></ul></div>
+      <div class="info reveal"><h3>Before you install the beta</h3><ul><li>It's a test version and may have bugs.</li><li>It uses the same account and data as the stable version (your entries are in the cloud).</li><li>It installs over the stable version (it is the same app). Going back to 2.0.3 means uninstalling first — your cloud data stays, just sign in again.</li></ul><p class="info-a"><a class="tlink" href="feedback.html">Tell us on the feedback page<span aria-hidden="true"> ›</span></a></p></div>
     </div>
-    <div class="info-card steps-card">
+    <div class="info steps reveal">
       <h3>How to install</h3>
-      <ol class="install-steps">
-        <li>On your Android phone, open the link and download <code>cuddly-2.0.3.apk</code> (or <code>cuddly-2.0.4-beta.apk</code>).</li>
-        <li>Open the file. If Android warns you, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong> for your browser or file manager.</li>
-        <li>Go back and tap <strong>Install</strong>. If you already had an earlier version, it's updated without losing data.</li>
-      </ol>
+      <ol class="install-steps"><li>On your Android phone, open the link and download <code>cuddly-2.0.3.apk</code> (or <code>cuddly-2.0.4-beta.apk</code>).</li><li>Open the file. If Android warns you, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong> for your browser or file manager.</li><li>Go back and tap <strong>Install</strong>. If you already had an earlier version, it's updated without losing data.</li></ol>
     </div>
   </div>
 </section>
 </main>
 
 <footer class="site">
-  <div class="wrap">
+  <div class="w980">
     <div class="links">
       <a href="https://github.com/lmarques39/cuddly-app">GitHub</a>
       <a href="https://github.com/lmarques39/cuddly-app/blob/main/LICENSE">Licence (MIT)</a>
