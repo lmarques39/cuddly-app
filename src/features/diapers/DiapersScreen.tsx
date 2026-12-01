@@ -9,6 +9,7 @@ import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { DiaperType } from '../../types/records';
 import { formatClock, formatSince } from '../../utils/time';
 import { useDiapers } from './useDiapers';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 const TYPE_LABEL = { wet: 'diaperTypes.wet', dirty: 'diaperTypes.dirty', both: 'diaperTypes.both' } as const satisfies Record<DiaperType, string>;
 
@@ -25,8 +26,8 @@ export function DiapersScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('diapers.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('diapers.title')} />
 
       <Card style={styles.lastCard}>
         <Text style={type.caption}>{t('diapers.lastChange')}</Text>
@@ -68,7 +69,7 @@ export function DiapersScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   lastCard: { alignItems: 'center', gap: spacing.xs },
   buttonRow: { flexDirection: 'row', gap: spacing.sm },
   diaperButton: { flex: 1, minHeight: 72, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center' },

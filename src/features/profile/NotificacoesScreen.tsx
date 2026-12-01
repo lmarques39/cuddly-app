@@ -9,6 +9,7 @@ import { fontFamily, radii, spacing } from '../../theme/tokens';
 import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { NotificationPreferences } from '../../types/records';
 import { useSavedFlash } from '../../utils/useSavedFlash';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 /**
  * Deliberately simple UI, no Figma frame changed here — matches the 3 real
@@ -31,8 +32,8 @@ export function NotificacoesScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('notificationsScreen.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('notificationsScreen.title')} />
       <Text style={type.caption}>{t('notificationsScreen.intro')}</Text>
 
       <Card style={styles.row}>
@@ -103,7 +104,7 @@ export function NotificacoesScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabledRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, opacity: 0.6 },
   rowText: { flex: 1 },

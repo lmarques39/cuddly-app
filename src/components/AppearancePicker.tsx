@@ -24,7 +24,7 @@ export function AppearancePicker() {
             <Pressable
               key={option}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              aria-checked={selected}
               accessibilityLabel={t('appearance.a11y', { option: label })}
               onPress={() => setPreference(option)}
               style={[styles.pill, selected && styles.pillOn]}

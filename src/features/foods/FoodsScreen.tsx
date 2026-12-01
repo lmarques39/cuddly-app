@@ -13,6 +13,7 @@ import { parseDayOnly } from '../../utils/time';
 import { useNow } from '../../utils/useNow';
 import { useSavedFlash } from '../../utils/useSavedFlash';
 import { useFoods } from './useFoods';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -141,9 +142,9 @@ export function FoodsScreen() {
   const withoutReaction = entries.filter((e) => e.reaction === 'nenhuma');
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={type.h1}>{t('foods.title')}</Text>
+        <ScreenHeader title={t('foods.title')} />
 
         <Card style={styles.summary}>
           <Text style={type.caption}>{t('foods.introduced')}</Text>
@@ -301,8 +302,8 @@ export function FoodsScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  scroll: { gap: spacing.md, paddingBottom: spacing.xl },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  scroll: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   summary: { alignItems: 'center', gap: spacing.xs },
   savedLabel: { fontFamily: fontFamily.bodyBold, fontSize: 13, color: colors.ink, textAlign: 'center' },
   banner: {
@@ -315,7 +316,7 @@ const useStyles = createStyles((colors, type) => ({
     paddingVertical: spacing.sm,
   },
   bannerLabel: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.ink },
-  bannerCancel: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.coral },
+  bannerCancel: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -329,7 +330,7 @@ const useStyles = createStyles((colors, type) => ({
   },
   notesInput: { minHeight: 64, textAlignVertical: 'top' },
   hint: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.inkSecondary },
-  fieldError: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.coral },
+  fieldError: { marginTop: spacing.xs, fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   pill: {
     paddingHorizontal: spacing.md,
@@ -348,5 +349,5 @@ const useStyles = createStyles((colors, type) => ({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowWithReaction: { borderColor: colors.coral, borderWidth: 2 },
   rowText: { flex: 1 },
-  reactionText: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.coral },
+  reactionText: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.errorInk },
 }));

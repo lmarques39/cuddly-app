@@ -10,6 +10,7 @@ import { confirmDestructive } from '../../utils/confirm';
 import { useCuidadores } from '../caregivers/useCuidadores';
 import { AccountDeletionError, deleteMyAccount, usesPassword } from './deleteAccount';
 import { ExportFormat, exportMyData } from './exportData';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 // Public pages in docs/ (#92) — served once GitHub Pages is switched on for the repo.
 export const PRIVACY_POLICY_URL = 'https://lmarques39.github.io/cuddly-app/privacidade.html';
@@ -76,8 +77,8 @@ export function PrivacidadeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('privacy.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('privacy.title')} />
 
       <Text style={[type.body, { color: colors.inkSecondary }]}>
         {t('privacy.intro')}
@@ -155,7 +156,7 @@ export function PrivacidadeScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   section: {
     gap: spacing.sm,
     borderWidth: 1.5,
@@ -173,7 +174,7 @@ const useStyles = createStyles((colors, type) => ({
   },
   policyLink: { fontFamily: fontFamily.bodyBold, fontSize: 13.5, color: colors.primary, textDecorationLine: 'underline' },
   exportLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.primaryInk },
-  error: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.coral },
+  error: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
   dangerZone: {
     marginTop: spacing.md,
     gap: spacing.sm,
@@ -192,5 +193,6 @@ const useStyles = createStyles((colors, type) => ({
   },
   cancel: { alignSelf: 'center' },
   cancelLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: colors.inkSecondary },
-  deleteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.paper },
+  // dark ink on coral: 6.5:1 (white was 2.7:1, WCAG 1.4.3)
+  deleteLabel: { fontFamily: fontFamily.bodyBold, fontSize: 14.5, color: colors.creamInk },
 }));

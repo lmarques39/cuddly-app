@@ -15,6 +15,7 @@ import { createStyles, useTheme } from '../../theme/ThemeProvider';
 import { Invite, Member } from '../../types/records';
 import { confirmDestructive } from '../../utils/confirm';
 import { formatSince } from '../../utils/time';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 type Row = { kind: 'member'; data: Member } | { kind: 'invite'; data: Invite };
 
@@ -44,8 +45,8 @@ export function CuidadoresScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <Text style={type.h1}>{t('caregivers.title')}</Text>
+    <SafeAreaView style={styles.screen} edges={[]}>
+      <ScreenHeader title={t('caregivers.title')} />
 
       <FlatList
         data={rows}
@@ -93,7 +94,7 @@ export function CuidadoresScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pendingCard: { backgroundColor: colors.surfaceSunken, borderStyle: 'dashed' },
   badge: {

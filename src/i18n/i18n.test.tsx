@@ -26,7 +26,7 @@ it('renders a screen in English', async () => {
   await render(<LoginScreen onLogin={noop} onContinueWithGoogle={noop} onCreateAccount={noop} onForgotPassword={noop} />);
 
   expect(screen.getByText('Sign in')).toBeTruthy();
-  expect(screen.getByText('Continue with Google')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
   expect(screen.queryByText('Entrar')).toBeNull();
   expect(currentLocale()).toBe('en-GB');
 });

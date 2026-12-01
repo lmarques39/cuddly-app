@@ -11,7 +11,7 @@ Proposta de projeto (plano de funcionalidades, moodboard, wireframes, calendári
 - [Expo](https://docs.expo.dev/) (SDK 57) + React Native + TypeScript
 - [React Navigation](https://reactnavigation.org/) (bottom tabs)
 - `@react-native-async-storage/async-storage` para persistência local
-- `@expo-google-fonts/fredoka` + `@expo-google-fonts/karla` para a tipografia do moodboard
+- `@expo-google-fonts/nunito` para a tipografia do Figma
 
 ## Estrutura
 

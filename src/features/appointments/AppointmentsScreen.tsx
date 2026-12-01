@@ -15,6 +15,7 @@ import { useNotificationPreferences } from '../notifications/useNotificationPref
 import { currentLocale } from '../../i18n';
 import { APPOINTMENT_TYPES, appointmentDisplayTitle, appointmentTypeLabel } from './appointmentTypes';
 import { useAppointments } from './useAppointments';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 /** Builds a local-time timestamp from a "YYYY-MM-DD" key and a "HH:MM" label. */
 function combineDateAndTime(key: string, time: string): number | undefined {
@@ -138,9 +139,9 @@ export function AppointmentsScreen() {
   };
 
   return (
-    <KeyboardAvoidingScreen style={styles.screen}>
+    <KeyboardAvoidingScreen style={styles.screen} edges={[]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={type.h1}>{t('appointments.title')}</Text>
+        <ScreenHeader title={t('appointments.title')} />
 
         <MonthCalendar
           markedDates={markedDates}
@@ -283,8 +284,8 @@ export function AppointmentsScreen() {
 }
 
 const useStyles = createStyles((colors, type) => ({
-  screen: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  scroll: { gap: spacing.md, paddingBottom: spacing.xl },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  scroll: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -311,7 +312,7 @@ const useStyles = createStyles((colors, type) => ({
     paddingVertical: spacing.sm,
   },
   editingBannerLabel: { fontFamily: fontFamily.bodyBold, fontSize: 12.5, color: colors.ink },
-  editingBannerCancel: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.coral },
+  editingBannerCancel: { fontFamily: fontFamily.bodyMedium, fontSize: 12.5, color: colors.errorInk },
   formTargetBold: { fontFamily: fontFamily.bodyBold, color: colors.ink },
   select: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selectValue: { fontFamily: fontFamily.bodyMedium, fontSize: 15, color: colors.ink },
@@ -329,5 +330,5 @@ const useStyles = createStyles((colors, type) => ({
   menuItemLabel: { fontFamily: fontFamily.bodyMedium, fontSize: 14, color: colors.ink },
   menuItemLabelOn: { color: colors.primaryInk, fontFamily: fontFamily.bodyBold },
   notesInput: { minHeight: 72, textAlignVertical: 'top' },
-  fieldError: { fontFamily: fontFamily.bodyMedium, fontSize: 12, color: colors.coral, marginTop: spacing.xs },
+  fieldError: { fontFamily: fontFamily.bodyMedium, fontSize: 12, color: colors.errorInk, marginTop: spacing.xs },
 }));

@@ -18,16 +18,18 @@ export const domainColors = {
   foods: { bg: '#A9D4A0', ink: '#1C1712' },
 } as const;
 
-// Wireframe/Figma pass (2026-09-14): hand-drawn-doodle look — cream ground,
-// solid black ink outlines on every control, pastel fills, pill buttons.
-// See docs/assets/figma/ for the source screenshots this matches.
+// Final Figma pass (2026-11-30, read straight from the Figma file): white
+// ground under a hand-drawn doodle header (components/HeaderArt), soft grey
+// outlined cards with an inner shadow, rounded-rectangle buttons with a drop
+// shadow, Nunito throughout.
 export const lightColors = {
-  paper: '#F8F2E4',
+  paper: '#FFFFFF',
   surface: '#FFFFFF',
   surfaceSunken: '#F0E9D8',
   ink: '#1C1712',
   inkSecondary: '#6B6558',
-  inkMuted: '#948C7C',
+  // 4.75:1 on white — placeholders must pass WCAG 1.4.3 too (was #948C7C, 3.3:1)
+  inkMuted: '#7A7264',
   // Solid-reading (not a faint hairline) — every text input/toggle pill
   // in the wireframe has a visible ink outline, not a barely-there divider.
   border: 'rgba(28,23,18,0.55)',
@@ -45,6 +47,35 @@ export const lightColors = {
   action: '#7FC993', actionInk: '#1C1712',
   coral: '#E0836F', coralBg: '#F8DAD2',
   cardBorder: '#1C1712',
+
+  // Figma Dashboard (#114)
+  cardOutline: '#757575',
+  cardInnerShadow: 'inset 5px 4px 4px 0px rgba(0,0,0,0.25)',
+  buttonOutline: '#E0DAEA',
+  buttonShadow: '0px 7px 4px 0px rgba(0,0,0,0.15)',
+  banner: '#FFF1C2',
+  bannerOutline: '#CCC2DC',
+  bannerShadow: '0px 7px 4px 0px rgba(0,0,0,0.25)',
+  // #34C759 at 60% on white, as the Figma "Iniciar contração" button draws it
+  go: '#85DD9B', goInk: '#000000',
+  bullet: '#EFB8C8',
+
+  // Figma Pagina Inicial / registo (#114)
+  fieldBg: 'rgba(255,255,255,0.8)',
+  fieldOutline: '#000000',
+  fieldInnerShadow: 'inset 0px 4px 4px 0px rgba(0,0,0,0.25)',
+  choiceOutline: '#CECED1',
+  /** "Concluir" / "Confirmar" — the paler green of the sign-up frames */
+  goSoft: '#D4F3DC',
+  pillBg: '#F5F5F5',
+  pillShadow: '0px 4px 4px 0px rgba(0,0,0,0.25)',
+  // Figma Inicio-pós parto baby card: #AEAEB2 outline at 30%
+  softCardOutline: '#E7E7E8',
+  // WCAG 2.1 (1.4.3 / 1.4.11): the Figma pink (#E8899A) is only 2.2:1 on the
+  // banner, and coral text 2.1:1 on its pale ground — darker versions here.
+  backArrow: '#C2455E',
+  errorInk: '#9A3624',
+  softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.08)',
 
   domain: domainColors,
 };
@@ -73,6 +104,28 @@ export const darkColors: Palette = {
   coral: '#EE9A87', coralBg: '#4A2A23',
   cardBorder: '#D9D0C1',
 
+  cardOutline: '#8F8777',
+  cardInnerShadow: 'inset 5px 4px 4px 0px rgba(0,0,0,0.45)',
+  buttonOutline: '#4A4453',
+  buttonShadow: '0px 7px 4px 0px rgba(0,0,0,0.35)',
+  banner: '#3A3322',
+  bannerOutline: '#5A5168',
+  bannerShadow: '0px 7px 4px 0px rgba(0,0,0,0.45)',
+  go: '#85DD9B', goInk: '#000000',
+  bullet: '#EFB8C8',
+
+  fieldBg: '#221F1B',
+  fieldOutline: '#D9D0C1',
+  fieldInnerShadow: 'inset 0px 4px 4px 0px rgba(0,0,0,0.5)',
+  choiceOutline: '#4A4453',
+  goSoft: '#A6E3B5',
+  pillBg: '#2C2823',
+  pillShadow: '0px 4px 4px 0px rgba(0,0,0,0.45)',
+  softCardOutline: '#3A3530',
+  backArrow: '#E8899A',
+  errorInk: '#EE9A87',
+  softCardShadow: '0px 7px 4px 0px rgba(0,0,0,0.3)',
+
   domain: domainColors,
 };
 
@@ -88,6 +141,10 @@ export const radii = {
   sm: 10,
   md: 16,
   lg: 22,
+  /** Figma buttons and the name banner */
+  button: 15,
+  /** Figma cards */
+  card: 30,
   pill: 999,
 } as const;
 
@@ -96,12 +153,14 @@ export const touchTarget = {
   minHeight: 56,
 };
 
+// Nunito everywhere, as in the Figma (#114) — loaded in App.tsx.
 export const fontFamily = {
-  display: 'Fredoka_600SemiBold',
-  displayMedium: 'Fredoka_500Medium',
-  body: 'Karla_400Regular',
-  bodyMedium: 'Karla_500Medium',
-  bodyBold: 'Karla_700Bold',
+  display: 'Nunito_800ExtraBold',
+  displayMedium: 'Nunito_700Bold',
+  body: 'Nunito_400Regular',
+  bodyMedium: 'Nunito_600SemiBold',
+  bodyBold: 'Nunito_700Bold',
+  bodyExtraBold: 'Nunito_800ExtraBold',
 } as const;
 
 /** Text styles for a palette — colour comes from the active theme (see ThemeProvider). */
